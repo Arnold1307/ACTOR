@@ -1,0 +1,9 @@
+actor:
+  llm:
+    openai-base-url: https://api.openai.com/v1
+    gateway-token: ""
+    gateway-tenant-id: ""
+  events:
+    url: ""
+    token: ""
+    tenant-id: ""

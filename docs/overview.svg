@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="640" viewBox="0 0 1120 640" role="img" aria-labelledby="title desc">
+  <title id="title">ACTOR system architecture</title>
+  <desc id="desc">Electron renderer communicates through a secure preload bridge and HTTP API with the Spring Boot backend, PostgreSQL, AI providers and version-control services.</desc>
+  <defs>
+    <marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="5" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#72829a"/></marker>
+    <style>
+      text{font-family:Segoe UI,Arial,sans-serif;fill:#edf3ff}.title{font-size:27px;font-weight:700}.sub{font-size:14px;fill:#b6c4d9}.head{font-size:17px;font-weight:700}.body{font-size:13px;fill:#d1dbea}.tiny{font-size:12px;fill:#bac8dc}.box{fill:#172438;stroke:#435675;stroke-width:1.5}.ui{fill:#172d42;stroke:#4aa7c8}.backend{fill:#202b4a;stroke:#8784ed}.data{fill:#17382f;stroke:#50bf91}.external{fill:#3a2c21;stroke:#e6a652}.line{stroke:#72829a;stroke-width:2;fill:none;marker-end:url(#arrow)}
+    </style>
+  </defs>
+  <rect width="1120" height="640" rx="18" fill="#0c1422"/>
+  <text x="44" y="52" class="title">ACTOR · Desktop collaboration and agent platform</text>
+  <text x="44" y="78" class="sub">A secure Electron client over a modular Spring API, with persistent team context and external providers.</text>
+
+  <rect x="42" y="118" width="450" height="300" rx="16" class="box"/>
+  <text x="66" y="151" class="head">Electron desktop application</text>
+  <rect x="68" y="177" width="190" height="88" rx="10" class="ui"/>
+  <text x="88" y="207" class="head">Renderer</text><text x="88" y="231" class="body">React · Kanban · Zustand</text><text x="88" y="250" class="tiny">Domain UI and API actions</text>
+  <rect x="288" y="177" width="176" height="88" rx="10" class="ui"/>
+  <text x="307" y="207" class="head">Preload bridge</text><text x="307" y="231" class="body">contextBridge · IPC</text><text x="307" y="250" class="tiny">Narrow, isolated capabilities</text>
+  <path d="M258 221H284" class="line"/>
+  <rect x="68" y="296" width="396" height="91" rx="10" fill="#132a3c" stroke="#356d8b"/>
+  <text x="88" y="326" class="head">Electron main process</text><text x="88" y="350" class="body">Window lifecycle · electron-store · local CLI fallback</text><text x="88" y="372" class="tiny">JWT storage accessed through IPC, not renderer localStorage</text>
+  <path d="M376 265V288" class="line"/>
+
+  <rect x="570" y="157" width="270" height="240" rx="16" class="backend"/>
+  <text x="596" y="190" class="head">Spring Boot API · :8080</text>
+  <text x="596" y="220" class="body">Identity · teams · tasks · sprints</text>
+  <text x="596" y="245" class="body">Agents · collaboration · integrations</text>
+  <text x="596" y="270" class="body">LLM orchestration · RAG · security</text>
+  <rect x="596" y="300" width="218" height="66" rx="9" fill="#182442" stroke="#625fc4"/>
+  <text x="612" y="327" class="body">Services / DTOs / repositories</text><text x="612" y="349" class="tiny">DDD domain boundaries · Flyway</text>
+  <path d="M492 308H562" class="line"/>
+  <text x="498" y="291" class="tiny">HTTP/JSON + JWT</text>
+
+  <rect x="918" y="142" width="160" height="102" rx="13" class="data"/>
+  <text x="940" y="174" class="head">PostgreSQL</text><text x="940" y="198" class="body">Relational data</text><text x="940" y="220" class="tiny">pgvector · RAG</text>
+  <path d="M840 228H910" class="line"/>
+
+  <rect x="894" y="302" width="205" height="112" rx="13" class="external"/>
+  <text x="916" y="334" class="head">AI providers</text><text x="916" y="359" class="body">Anthropic · OpenAI</text><text x="916" y="382" class="body">OpenRouter / gateway</text>
+  <path d="M840 310H886" class="line"/>
+
+  <rect x="554" y="478" width="247" height="106" rx="13" class="external"/>
+  <text x="578" y="511" class="head">VCS services</text><text x="578" y="537" class="body">GitHub · GitLab · Bitbucket</text><text x="578" y="559" class="tiny">Branches, files and pull requests</text>
+  <path d="M702 397V470" class="line"/>
+  <text x="50" y="524" class="sub">Security boundaries: isolated renderer, typed DTO APIs, team authorization, encrypted integration secrets.</text>
+</svg>

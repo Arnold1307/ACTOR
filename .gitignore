@@ -1,0 +1,18 @@
+﻿.claude/settings.local.json
+frontend/out
+frontend/node_modules
+backend/.idea
+backend/.env
+!.env.example
+backend/target/maven-status
+backend/target
+**/target/
+.superpowers/
+backend/uploads/
+.claude/worktrees/
+
+# Ausgefüllte Umgebungsdateien (Vorlagen: env-dev.example, env-prod.example)
+env-dev
+env-prod
+frontend/test-results/
+frontend/playwright-report/

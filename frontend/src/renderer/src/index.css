@@ -1,0 +1,124 @@
+/* Corporate Design: IBM Plex lokal ausliefern (keine Verbindung zu Drittanbietern) */
+@import "@fontsource/ibm-plex-sans/400.css";
+@import "@fontsource/ibm-plex-sans/500.css";
+@import "@fontsource/ibm-plex-sans/600.css";
+@import "@fontsource/ibm-plex-sans/700.css";
+@import "@fontsource/ibm-plex-mono/400.css";
+@import "tailwindcss";
+
+@theme {
+  /* Gemeinsames Corporate Design (sdlc-plattform/design/tokens.css, hell) */
+  /* Background palette */
+  --color-bg-base: #F5F7FA;
+  --color-bg-surface: #FFFFFF;
+  --color-bg-elevated: #EEF2F7;
+  --color-bg-hover: #E2E8F0;
+
+  /* Accent / brand */
+  --color-accent: #0C5CAB;
+  --color-accent-hover: #0A4E91;
+  --color-accent-muted: #E6F0FA;
+
+  /* Text (hell): Stufen wie im Corporate Design */
+  --color-fg: #0F172A;
+  --color-fg-soft: #475569;
+  --color-fg-muted: #5B6778;
+  --color-fg-dim: #94A3B8;
+
+  /* Border */
+  --color-border: #E2E8F0;
+  --color-border-strong: #CBD5E1;
+  --color-field-border: #7C899B;
+
+  /* Status */
+  --color-status-green: #10B981;
+  --color-status-yellow: #F59E0B;
+  --color-status-red: #EF4444;
+
+  /* Agent-column colors */
+  --color-column-req: #8b5cf6;
+  --color-column-analyst: #3b82f6;
+  --color-column-researcher: #06b6d4;
+  --color-column-architect: #f59e0b;
+  --color-column-coder: #10b981;
+  --color-column-tester: #f97316;
+  --color-column-security: #ef4444;
+  --color-column-devops: #ec4899;
+
+  /* Typography */
+  --font-sans: 'IBM Plex Sans', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --font-mono: 'IBM Plex Mono', ui-monospace, monospace;
+}
+
+@layer base {
+  * {
+    box-sizing: border-box;
+  }
+
+  :where(button, a, input, select, textarea, [tabindex]):focus-visible {
+    outline: 3px solid var(--color-accent);
+    outline-offset: 2px;
+  }
+
+  :where(input:not([type='checkbox']):not([type='radio']):not([type='range']):not([type='hidden']), select, textarea) {
+    min-height: 2.75rem;
+    border: 1px solid var(--color-field-border);
+    border-radius: 0.5rem;
+    background-color: var(--color-bg-surface);
+    color: var(--color-fg);
+    font: inherit;
+  }
+
+  :where(input:not([type='checkbox']):not([type='radio']):not([type='range']):not([type='hidden']), select, textarea)::placeholder {
+    color: var(--color-fg-muted);
+  }
+
+  :where(input[type='checkbox'], input[type='radio']) {
+    accent-color: var(--color-accent);
+  }
+
+  :where(button) {
+    font: inherit;
+  }
+
+  html, body, #root {
+    height: 100%;
+    margin: 0;
+    padding: 0;
+    font-family: 'IBM Plex Sans', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    background-color: var(--color-bg-base);
+    color: var(--color-fg);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* Custom scrollbar */
+  ::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+  }
+  ::-webkit-scrollbar-track {
+    background: transparent;
+  }
+  ::-webkit-scrollbar-thumb {
+    background: var(--color-border-strong);
+    border-radius: 3px;
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    background: var(--color-accent);
+  }
+}
+
+@layer utilities {
+  .drag-handle {
+    cursor: grab;
+  }
+  .drag-handle:active {
+    cursor: grabbing;
+  }
+  .titlebar-drag {
+    -webkit-app-region: drag;
+  }
+  .titlebar-no-drag {
+    -webkit-app-region: no-drag;
+  }
+}

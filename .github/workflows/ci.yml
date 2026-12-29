@@ -1,0 +1,159 @@
+name: CI
+
+on:
+  push:
+    paths-ignore:
+      - "*.md"
+      - "docs/**"
+      - ".superpowers/**"
+      - ".claude/**"
+      - ".agents/**"
+      - "LICENSE"
+    branches: [main]
+  pull_request:
+    paths-ignore:
+      - "*.md"
+      - "docs/**"
+      - ".superpowers/**"
+      - ".claude/**"
+      - ".agents/**"
+      - "LICENSE"
+    branches: [main]
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  backend-build-test:
+    name: Backend — Build & Test
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    services:
+      postgres:
+        image: pgvector/pgvector:pg16
+        env:
+          POSTGRES_DB: actor_test
+          POSTGRES_USER: actor
+          POSTGRES_PASSWORD: test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Check unique Flyway versions
+        run: bash .github/scripts/check-flyway-versions.sh
+
+      # Der Image-Build (backend/Dockerfile) und frische Klone haben keinen Zugang
+      # zum privaten Quell-Repo von sdlc-contracts, sie loesen aus backend/libs.
+      - name: Check vendored contracts artifact
+        run: bash .github/scripts/check-contracts-vendored.sh
+
+      - name: Set up JDK 25
+        uses: actions/setup-java@v4
+        with:
+          java-version: '25'
+          distribution: 'temurin'
+          cache: maven
+
+      # Die Integrationstests lesen die Vertrags-Fixtures aus dem Quell-Repo
+      # (Systemproperty sdlc.contracts.fixtures). Aufgeloest wird de.sdlc:sdlc-contracts
+      # daraus nicht — dafuer liegt das Artefakt vendored in backend/libs/maven-repo.
+      - name: Checkout shared contracts
+        uses: actions/checkout@v4
+        with:
+          repository: Arnold1307/sdlc-contracts
+          ref: v2.2.0
+          path: .contracts
+          ssh-key: ${{ secrets.CONTRACTS_DEPLOY_KEY }}
+
+      # -Pdocker nimmt die @Tag("docker")-Testcontainers-ITs dazu (TD-6).
+      # Die ITs bringen ihre eigene pgvector-Container mit; der Service-Container
+      # unten bleibt fuer die Unit-Tests/Kontext-Properties bestehen.
+      - name: Build and test (incl. Testcontainers ITs)
+        working-directory: backend
+        run: mvn -B verify -Pdocker -Dsdlc.contracts.fixtures="$GITHUB_WORKSPACE/.contracts/fixtures/factory-spec"
+        env:
+          DB_URL: jdbc:postgresql://localhost:5432/actor_test
+          DB_USER: actor
+          DB_PASSWORD: test
+          JWT_SECRET: ci-test-secret-needs-at-least-256-bits-long-000
+          ENCRYPTION_KEY: ci-test-enc-key-needs-32-hex-bytes-here-0000
+          ANTHROPIC_API_KEY: ""
+
+      - name: Upload test reports
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: surefire-reports
+          path: backend/target/surefire-reports/
+
+  backend-docker:
+    name: Backend — Docker Build
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    needs: backend-build-test
+    if: github.ref == 'refs/heads/main'
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Build Docker image
+        uses: docker/build-push-action@v5
+        with:
+          context: ./backend
+          push: false
+          load: true
+          tags: actor-backend:${{ github.sha }}
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+      - name: Scan backend image
+        uses: aquasecurity/trivy-action@v0.36.0
+        with:
+          scan-type: image
+          image-ref: actor-backend:${{ github.sha }}
+          severity: HIGH,CRITICAL
+          ignore-unfixed: true
+          exit-code: '1'
+
+  frontend-build:
+    name: Frontend — Build
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Node 24 LTS
+        uses: actions/setup-node@v4
+        with:
+          node-version-file: '.nvmrc'
+          cache: 'npm'
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Install dependencies
+        working-directory: frontend
+        run: npm ci
+
+      - name: Type check
+        working-directory: frontend
+        run: npx tsc --noEmit
+
+      - name: Test
+        working-directory: frontend
+        run: npm test
+
+      - name: Build
+        working-directory: frontend
+        run: npm run build

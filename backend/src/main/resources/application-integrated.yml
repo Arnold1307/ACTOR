@@ -1,0 +1,9 @@
+actor:
+  llm:
+    openai-base-url: ${ACTOR_AI_GATEWAY_BASE_URL:http://localhost:8080/llm}
+    gateway-token: ${ACTOR_AI_GATEWAY_TOKEN:}
+    gateway-tenant-id: ${ACTOR_AI_GATEWAY_TENANT_ID:}
+  events:
+    url: ${COMPANY_MCP_EVENTS_URL:}
+    token: ${COMPANY_MCP_SERVICE_TOKEN:}
+    tenant-id: ${COMPANY_MCP_TENANT_ID:}
