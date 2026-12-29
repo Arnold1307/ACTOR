@@ -29,7 +29,7 @@ concurrency:
 
 jobs:
   backend-build-test:
-    name: Backend — Build & Test
+    name: Backend - Build and Test
     runs-on: ubuntu-latest
     timeout-minutes: 20
 
@@ -99,7 +99,7 @@ jobs:
           path: backend/target/surefire-reports/
 
   backend-docker:
-    name: Backend — Docker Build
+    name: Backend - Docker Build
     runs-on: ubuntu-latest
     timeout-minutes: 20
     needs: backend-build-test
@@ -131,7 +131,7 @@ jobs:
           exit-code: '1'
 
   frontend-build:
-    name: Frontend — Build
+    name: Frontend - Build
     runs-on: ubuntu-latest
     timeout-minutes: 20
 
