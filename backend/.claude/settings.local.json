@@ -1,0 +1,29 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(find /mnt/c/Develop/ACTOR -maxdepth 3 -type f -name *.json -o -name *.md -o -name *.toml -o -name Makefile -o -name *.yml -o -name *.yaml)",
+      "Bash(npm --version)",
+      "Bash(npm install:*)",
+      "Bash(npm run:*)",
+      "Bash(npx tsc *)",
+      "Bash(mvn compile *)",
+      "Bash(python3 -c \"import secrets; print\\('JWT_SECRET:', secrets.token_hex\\(32\\)\\); print\\('ENCRYPTION_KEY:', secrets.token_hex\\(32\\)\\)\")",
+      "Read(//c/Develop/**)",
+      "Read(//c/Develop/ACTOR/**)",
+      "Bash(xargs ls *)",
+      "Bash(xargs head *)",
+      "Bash(mvn -q test-compile exec:java -Dexec.mainClass=\"com.actor.HashGen\" -Dexec.classpathScope=\"test\")",
+      "Bash(./mvnw compile *)",
+      "Bash(node \"C:/Develop/ACTOR/frontend/node_modules/.bin/tsc\" --noEmit --project \"C:/Develop/ACTOR/frontend/tsconfig.web.json\")",
+      "PowerShell(& \"C:\\\\Develop\\\\ACTOR\\\\frontend\\\\node_modules\\\\.bin\\\\tsc.cmd\" --noEmit --project \"C:\\\\Develop\\\\ACTOR\\\\frontend\\\\tsconfig.web.json\" 2>&1 | Select-Object -First 60)",
+      "PowerShell($env:NODE_ENV = \"development\"; $result = & \"C:\\\\Develop\\\\ACTOR\\\\frontend\\\\node_modules\\\\.bin\\\\vite.cmd\" build --config \"C:\\\\Develop\\\\ACTOR\\\\frontend\\\\electron.vite.config.ts\" 2>&1; $result | Select-Object -First 60)",
+      "Bash(node_modules/.bin/electron-vite.cmd build *)",
+      "Bash(mvn test *)",
+      "Bash(mvn test-compile *)"
+    ]
+  },
+  "enabledMcpjsonServers": [
+    "gitlab-mcp",
+    "chrome-devtools"
+  ]
+}

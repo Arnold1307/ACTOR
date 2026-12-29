@@ -6,9 +6,10 @@ interface Props {
   onConfirm: (branchName: string) => void
   onCancel: () => void
   pushing: boolean
+  error?: string | null
 }
 
-export default function PushCodeDialog({ defaultBranch = '', onConfirm, onCancel, pushing }: Props) {
+export default function PushCodeDialog({ defaultBranch = '', onConfirm, onCancel, pushing, error }: Props) {
   const [branch, setBranch] = useState(defaultBranch)
 
   return (
@@ -40,6 +41,7 @@ export default function PushCodeDialog({ defaultBranch = '', onConfirm, onCancel
           <p className="mt-1 text-[10px] text-fg-dim">
             Leer lassen für automatischen Namen
           </p>
+          {error && <p className="mt-1 text-[11px] text-red-700">{error}</p>}
         </div>
 
         <div className="flex gap-2 justify-end">

@@ -1,0 +1,5 @@
+# Vendored Maven-Artefakte muessen byte-genau bleiben: die .sha1-Pruefsummen in
+# backend/libs/maven-repo beziehen sich auf genau diese Bytes, und -text verbietet
+# die Zeilenendungs-Konvertierung von core.autocrlf (sonst weicht der Hash auf
+# Windows-Checouts ab).
+backend/libs/maven-repo/** -text

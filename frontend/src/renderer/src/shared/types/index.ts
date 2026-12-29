@@ -324,6 +324,7 @@ export interface CodeDiffMetadata {
 export interface DocChangesMetadata {
   status: 'PENDING' | 'APPLIED_LOCAL' | 'PUSHED'
   coderBranchName: string | null
+  branchUrl?: string | null
   pushedAt: string | null
   docFiles: DocFileEntry[]
 }
@@ -394,7 +395,7 @@ export const SPRINT_COLUMNS: KanbanColumnDef[] = KANBAN_COLUMNS.filter(
 export const PRIORITY_BADGE: Record<TaskPriority, string> = {
   LOW:      'bg-bg-hover/60 text-fg-muted',
   MEDIUM:   'bg-blue-100/40 text-blue-700',
-  HIGH:     'bg-orange-900/40 text-orange-400',
+  HIGH:     'bg-orange-100/40 text-orange-700',
   CRITICAL: 'bg-red-100/40 text-red-700',
 }
 

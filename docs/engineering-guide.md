@@ -27,3 +27,8 @@ Wichtige Grenzen:
 4. Die projektspezifischen Skills unter [`.agents/skills/`](../.agents/skills/) für Frontend, Backend, Infrastruktur und Verifikation verwenden.
 5. Relevante Builds und Tests aus [Einführung](../INTRODUCTION.md) bzw. [GEMINI.md](../GEMINI.md) ausführen; Ergebnisse nicht auslassen oder als erfolgreich darstellen, wenn sie nicht gelaufen sind.
 
+## Git-Historie und Pull Requests
+
+Für freigegebene Historienbereinigungen gilt die lokale
+[Checkliste](../.agents/skills/git-historienbereinigung/SKILL.md): Zugangsdaten zuerst
+sperren oder rotieren, Referenzen und Sicherungen prüfen und GitHub-PR-Refs gesondert behandeln.

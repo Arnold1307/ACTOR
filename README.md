@@ -4,6 +4,12 @@
 
 ---
 
+![Angemeldetes ACTOR-Dashboard mit lokal geseedetem Sprint und Backlog](docs/screenshots/ui.png)
+
+*Startseite nach der Anmeldung: laufender Sprint je Agenten-Rolle, offene Aufgaben und Nachrichten. Alle Daten sind Demodaten.*
+
+---
+
 ## 📋 Inhaltsverzeichnis
 
 - [Was ist ACTOR?](#was-ist-actor)
@@ -18,6 +24,7 @@
 - [Handoff und Spec-Import](#handoff-und-spec-import)
 - [Dokumentation](#dokumentation)
 - [Roadmap](#roadmap)
+- [Mitwirken und Sicherheit](#mitwirken-und-sicherheit)
 
 ---
 
@@ -42,7 +49,7 @@ ACTOR vereint alles in einer Anwendung: **Task-Management + KI-Analyse + Code-Ge
 
 ✅ Frontend — zentrale Workflows implementiert. Electron-E2E liegt unter `frontend/e2e/electron.spec.ts` (27.11.2026: 3 von 3). Performance-Backlog siehe Roadmap
 ✅ Backend — DDD-Struktur, Controller/Services/Repositories, SprintScheduler und Integrationstests
-✅ Datenbank — Flyway V1 und V3–V8 (V8 stellt MCP auf company-brain um), pgvector, Demo-Seed  
+✅ Datenbank — Flyway V1 und V3–V9 (`V8` stellt MCP auf `company-brain` um, `V9` ergänzt `sdlc_event_outbox`), pgvector, Demo-Seed
 ✅ Docker — docker-compose mit optionalen Profilen (Docling, ClamAV)  
 ✅ CI/CD — GitHub Actions (Backend-Integrationstests, Frontend-Typecheck, Vitest und Build; Node 24 LTS)
 
@@ -153,6 +160,7 @@ Die autonome Pipeline führt **alle Agenten sequenziell** aus — jedes Ergebnis
 - Personal API Tokens (GitHub, GitLab, Jira, Custom)
 - Token-Test mit Provider-spezifischer Logik
 - AES-256-verschlüsselte Speicherung
+- Bei Provider `COMPANY_BRAIN` kann `brain_context_for_files` bis zu zehn repo-relative Pfade an `POST /mcp` senden. Dafür im company-brain-Profil einen persönlichen MCP-Zugang erstellen und als Token der Verbindung hinterlegen. Die Suche läuft mit den GitLab-Rechten dieses Kontos; das Token ist auf `/mcp` beschränkt und gilt 30 Tage. Die übrigen vorhandenen `brain_*`-REST-Aufrufe verwenden weiterhin ihre bisherigen Endpunkte.
 
 ### UC-7: Backlog Management
 - Task-Erstellung mit Priorität, Velocity, Dokument-Referenz
@@ -300,9 +308,9 @@ Zusätzlich gibt es **SPRINT_PLANNER** (Backlog-Priorisierung) und **CODE_REVIEW
 | **Backend** | Spring Boot + Java | 4.2 / 25 |
 | **Security** | Spring Security + JWT (BCrypt 12) | — |
 | **Persistence** | Spring Data JPA + PostgreSQL 16 + pgvector | — |
-| **Migrations** | Flyway | V1, V3–V8 + dev-only seed (V2) |
-| **LLM** | Claude API (Anthropic Java SDK) | — |
-| **Embeddings** | OpenAI text-embedding-3-small (via OpenRouter) | 1536-dim |
+| **Migrations** | Flyway | V1, V3–V9 + dev-only seed (V2) |
+| **LLM** | `company-mcp` KI-Gateway (OpenAI-kompatibel, WS-03 T12/T14) | `/llm` (ohne direkte Provider-Keys) |
+| **Embeddings** | Über `company-mcp`-Gateway (Alias/Konfiguration im Gateway) | 1536-dim |
 | **VCS** | GitHub REST v3, GitLab REST v4 | — |
 | **Secrets** | AES-256/GCM (DB) + electron-store (Client) | — |
 | **Container** | Docker Compose | — |
@@ -335,9 +343,9 @@ Zusätzlich gibt es **SPRINT_PLANNER** (Backlog-Priorisierung) und **CODE_REVIEW
      ┌───────┘        └──────────┐
      ▼                           ▼
 ┌──────────┐              ┌─────────────────┐
-│PostgreSQL│              │  Claude API +   │
-│16 +      │              │  OpenRouter     │
-│pgvector  │              │  (Anthropic SDK)│
+│PostgreSQL│              │  company-mcp    │
+│16 +      │              │  KI-Gateway     │
+│pgvector  │              │  (/llm/v1)      │
 └──────────┘              └────────┬────────┘
                                    │
                       ┌────────────┘
@@ -354,7 +362,7 @@ Zusätzlich gibt es **SPRINT_PLANNER** (Backlog-Priorisierung) und **CODE_REVIEW
 |-----|----|-----------|-------|
 | Renderer | Main Process | IPC | Token, CLI, Fenster |
 | Renderer | Spring Boot | HTTP/JSON + JWT | Alle Daten |
-| Spring Boot | Claude API | Anthropic SDK | LLM + Embeddings |
+| Spring Boot | company-mcp KI-Gateway | OpenAI-kompatibel HTTP | LLM + Embeddings (`ACTOR_AI_GATEWAY_*`) |
 | Spring Boot | PostgreSQL | JDBC/JPA | Daten + Vektorsuche |
 | Spring Boot | GitHub/GitLab | REST | VCS-Operationen |
 
@@ -367,8 +375,7 @@ Zusätzlich gibt es **SPRINT_PLANNER** (Backlog-Priorisierung) und **CODE_REVIEW
 - **Docker Desktop** — für PostgreSQL (`docker-compose.yml`, Ports an `127.0.0.1` gebunden)
 - **Java 25+** — für das Backend
 - **Node.js 24 LTS** (`.nvmrc`) und **npm 10+** — für das Frontend
-- **Claude API Key** — [console.anthropic.com](https://console.anthropic.com)
-- **OpenRouter API Key** — für Embeddings ([openrouter.ai](https://openrouter.ai))
+- **company-mcp KI-Gateway** (optional für KI-Funktionen): `ACTOR_AI_GATEWAY_TOKEN`, `ACTOR_AI_GATEWAY_TENANT_ID`, `OPENAI_BASE_URL` (Basis `/llm`; direkte Provider-Schlüssel liegen seit WS-03 T14 nur noch in `company-mcp`)
 
 ### Setup (5 Minuten)
 
@@ -379,7 +386,7 @@ cd ACTOR
 
 # 2. Umgebungsvariablen setzen
 cp .env.example .env
-# .env befüllen: JWT_SECRET, ENCRYPTION_KEY, ANTHROPIC_API_KEY, OPENROUTER_API_KEY, DB_PASSWORD
+# .env befüllen: JWT_SECRET, ENCRYPTION_KEY, DB_PASSWORD (optional: ACTOR_AI_GATEWAY_*, OPENAI_BASE_URL)
 
 # 3. Datenbank starten
 docker compose up -d postgres
@@ -489,8 +496,6 @@ Vor dem JDBC-Insert in `agent_handoff_receipts` flush't `ReviewFeedbackService` 
 Für den Einstieg siehe [INTRODUCTION.md](INTRODUCTION.md) und die
 [Architekturübersicht](docs/overview.svg).
 
-![Angemeldetes ACTOR-Dashboard mit lokal geseedetem Sprint und Backlog](docs/screenshots/ui.png)
-
 Der lokale Dev-Seed stellt Testkonten und synthetische Team-, Sprint- und
 Task-Daten bereit. Zugang und Startanleitung: [Lokale Demo](docs/local-demo.md).
 
@@ -546,6 +551,13 @@ MIT-Lizenz – siehe [`LICENSE`](LICENSE). Sicherheitsmeldungen siehe [`SECURITY
 ---
 
 *ACTOR — Built with ❤️ for software teams that ship.*
+
+## Mitwirken und Sicherheit
+
+- **Privates Repo.** Zugriff hat nur der Inhaber `Arnold1307`; nur er führt Änderungen nach `main` zusammen.
+- **Technischer Schutz von `main`:** GitHub bietet Rulesets für private Repos erst ab GitHub Pro an. Bevor weitere Personen Zugriff bekommen, zuerst die Regeln aus [sdlc-plattform](https://github.com/Arnold1307/sdlc-plattform/blob/main/docs/repo-schutz.md) einrichten.
+- **Keine Geheimnisse ins Repo.** `.env`-Dateien und private Schlüssel sind per `.gitignore` ausgeschlossen.
+- **Vor einer Veröffentlichung** die gesamte Git-Historie auf Geheimnisse prüfen, nicht nur den aktuellen Stand.
 
 ## Engineering-Leitfaden und Agenten
 

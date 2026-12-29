@@ -30,8 +30,8 @@ export default function CodeDiffResult({ result, onResultUpdated }: Props) {
       const res = await tasksApi.pushCode(result.taskId, branchName || undefined)
       onResultUpdated(res.agentResult)
       setShowDialog(false)
-    } catch {
-      setError('Fehler beim Pushen des Codes')
+    } catch (err: any) {
+      setError(err?.response?.data?.message ?? 'Fehler beim Pushen des Codes')
     } finally {
       setPushing(false)
     }
@@ -126,6 +126,7 @@ export default function CodeDiffResult({ result, onResultUpdated }: Props) {
           onConfirm={handlePush}
           onCancel={() => setShowDialog(false)}
           pushing={pushing || false}
+          error={error}
         />
       )}
 

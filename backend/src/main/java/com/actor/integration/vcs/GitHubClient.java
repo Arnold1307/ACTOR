@@ -69,7 +69,7 @@ public class GitHubClient implements VcsClient {
     }
 
     @Override
-    public void pushFiles(String repoUrl, String branchName, String message, List<FileContent> files) {
+    public void pushFiles(String repoUrl, String branchName, List<FileContent> files, String commitMessage) {
         String ownerRepo = extractOwnerRepo(repoUrl);
         try {
             String baseSha = getRefSha(ownerRepo, branchName);
@@ -86,7 +86,7 @@ public class GitHubClient implements VcsClient {
             }
 
             String treeSha = createTree(ownerRepo, baseTreeSha, treeEntries);
-            String commitSha = createCommit(ownerRepo, message, treeSha, baseSha);
+            String commitSha = createCommit(ownerRepo, commitMessage, treeSha, baseSha);
             updateRef(ownerRepo, branchName, commitSha);
         } catch (IOException e) {
             throw new RuntimeException("GitHub push files failed", e);
@@ -336,6 +336,20 @@ public class GitHubClient implements VcsClient {
                 .patch(RequestBody.create(body.toString(), MediaType.parse("application/json")))
                 .build();
         call("Branch " + branch + " aktualisieren", request);
+    }
+
+    @Override
+    public String getDefaultBranch(String repoUrl) {
+        Request request = new Request.Builder()
+                .url(apiBase + "/repos/" + extractOwnerRepo(repoUrl))
+                .addHeader("Authorization", "token " + token)
+                .addHeader("Accept", "application/vnd.github+json")
+                .build();
+        try {
+            return call("Standard-Branch lesen", request).getString("default_branch");
+        } catch (IOException | JSONException e) {
+            throw new IllegalStateException("GitHub: Standard-Branch konnte nicht gelesen werden.", e);
+        }
     }
 
     @Override

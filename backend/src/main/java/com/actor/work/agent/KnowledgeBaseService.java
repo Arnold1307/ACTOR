@@ -2,6 +2,7 @@ package com.actor.work.agent;
 
 import com.actor.shared.exception.ResourceNotFoundException;
 import com.actor.integration.vcs.FileContent;
+import com.actor.integration.vcs.PushBranch;
 import com.actor.integration.vcs.VcsClient;
 import com.actor.integration.vcs.VcsClientFactory;
 import com.actor.integration.vcs.VcsConnection;
@@ -128,8 +129,7 @@ public class KnowledgeBaseService {
         String pushStatus = "PENDING";
         String pushedAt = null;
         if (vcsClient != null && !docFiles.isEmpty()) {
-            pushStatus = autoPushDocs(vcsClient, vcs, targetBranch, docFiles, taskId,
-                    AgentCommitMessage.of("docs", task, model));
+            pushStatus = autoPushDocs(vcsClient, vcs, targetBranch, docFiles, task, model);
             if ("PUSHED".equals(pushStatus)) pushedAt = Instant.now().toString();
         }
 
@@ -138,6 +138,9 @@ public class KnowledgeBaseService {
         metadata.put("model", model);
         metadata.put("coderBranchName", targetBranch);
         metadata.put("pushedAt", pushedAt);
+        if (pushedAt != null) {
+            metadata.put("branchUrl", PushCodeService.buildBranchUrl(vcs.getProvider(), vcs.getRepoUrl(), targetBranch));
+        }
         metadata.put("docFiles", docFiles);
 
         agentResultService.upsertWithMetadata(taskId, AgentRole.AI_KNOWLEDGE_BASE,
@@ -148,23 +151,25 @@ public class KnowledgeBaseService {
     }
 
     private String autoPushDocs(VcsClient client, VcsConnection vcs, String branch,
-                                List<Map<String, String>> docFiles, UUID taskId, String message) {
+                                List<Map<String, String>> docFiles, Task task,
+                                String model) {
         List<FileContent> files = docFiles.stream()
                 .filter(f -> !"DELETED".equals(f.get("changeType")))
                 .map(f -> new FileContent(f.get("path"), f.get("newContent")))
                 .toList();
         if (files.isEmpty()) return "PENDING";
         try {
+            PushBranch.require(branch, client, vcs);
             try {
                 client.createBranch(vcs.getRepoUrl(), branch, vcs.getDefaultBranch());
             } catch (Exception e) {
                 log.debug("Branch {} may already exist: {}", branch, e.getMessage());
             }
-            client.pushFiles(vcs.getRepoUrl(), branch, message, files);
-            log.info("KB docs auto-pushed to branch {} for task {}", branch, taskId);
+            client.pushFiles(vcs.getRepoUrl(), branch, files, ChangeMessage.commit("docs", task, model));
+            log.info("KB docs auto-pushed to branch {} for task {}", branch, task.getId());
             return "PUSHED";
         } catch (Exception e) {
-            log.warn("Auto-push of KB docs failed for task {}: {}", taskId, e.getMessage());
+            log.warn("Auto-push of KB docs failed for task {}: {}", task.getId(), e.getMessage());
             return "PENDING";
         }
     }

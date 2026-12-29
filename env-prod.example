@@ -1,0 +1,36 @@
+# Vorlage für die Produktion (prod). Nicht geheime Werte sind Variablen, geheime Werte Secrets.
+# Ausgefüllt wird die Datei als Secret RUNTIME_ENV im GitHub-Environment `prod`.
+# Kein Wert gehört in dieses Repository.
+# Legende: [Secret] = geheim, [Variable] = nicht geheim, [optional] = leer lassen, wenn nicht genutzt.
+
+SPRING_PROFILES_ACTIVE=prod           # [Variable]
+
+# Datenbank (Default `changeme` ist nur für lokal gedacht und muss in prod gesetzt sein)
+DB_URL=                               # [Variable] Pflicht, jdbc:postgresql://<host>:5432/actor
+DB_USER=                              # [Variable] Pflicht
+DB_PASSWORD=                          # [Secret] Pflicht
+
+# Sicherheit (openssl rand -hex 32)
+JWT_SECRET=                           # [Secret] Pflicht, mindestens 32 Zeichen
+ENCRYPTION_KEY=                       # [Secret] Pflicht, 64 Hex-Zeichen
+
+# KI über das company-mcp-Gateway
+OPENAI_BASE_URL=                      # [Variable] Pflicht, https://<mcp-host>/llm
+ACTOR_AI_GATEWAY_ALIAS=standard       # [Variable]
+ACTOR_AI_GATEWAY_TOKEN=               # [Secret] Pflicht
+ACTOR_AI_GATEWAY_TENANT_ID=           # [Variable] Pflicht
+
+# E-Mail
+SPRING_MAIL_HOST=                     # [Variable] optional
+SPRING_MAIL_PORT=587                  # [Variable]
+SPRING_MAIL_USERNAME=                 # [Variable] optional
+SPRING_MAIL_PASSWORD=                 # [Secret] optional
+
+# Ereignisse an company-mcp
+COMPANY_MCP_EVENTS_URL=               # [Variable] optional
+COMPANY_MCP_SERVICE_TOKEN=            # [Secret] optional
+COMPANY_MCP_TENANT_ID=                # [Variable] optional
+
+# Optionale Dienste
+DOCLING_ENABLED=false                 # [Variable]
+CLAMAV_ENABLED=false                  # [Variable]

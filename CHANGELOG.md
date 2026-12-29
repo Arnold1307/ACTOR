@@ -8,8 +8,23 @@ Das Format basiert auf [Keep a Changelog](https://keepachangelog.com/de/1.0.0/).
 
 ## [Unveröffentlicht]
 
+### Behoben
+- Sicherheit: Agenten-Ergebnisse gehen nie direkt auf den Standard-Branch. `PushBranch` weist `main`, `master`, den eingetragenen und den beim Anbieter gelesenen Standard-Branch sowie mehrdeutige Namen ab; der Dialog zeigt den Grund. Gilt für Code, Docs und den automatischen Docs-Push. Tests: `PushBranchTest`, `PushTargetTest`, `VcsPushTest`.
+- Sicherheit: Dateizugriff der App nur noch innerhalb des Projektordners. Nachbarordner mit gleichem Namensanfang, Links nach außen und die App-Daten mit dem Anmeldetoken sind gesperrt, und als Projektordner zählt nur ein im Dialog gewählter Ordner. Test: `guards.test.ts`.
+- Sicherheit: Externe Links öffnen nur mit `http`, `https` oder `mailto`; das App-Fenster lädt keine fremden Seiten. Test: `guards.test.ts`.
+- „Lokal anwenden“ schreibt Dokumentänderungen in den gewählten Projektordner und legt fehlende Ordner an. Bisher suchte die App die Dateien in ihrem eigenen Startordner und scheiterte. Schreiben nach `.git` ist gesperrt. Tests: `DocChangesResult.test.tsx`, `guards.test.ts`.
+- „Branch öffnen“ bei gepushten Docs öffnet den Branch. Bisher wurde der Name statt der Adresse übergeben.
+- Build-Abhängigkeiten ohne bekannte Lücken: `tar` 8, `node-gyp` 13, `plist` 5, `minimatch` 11 und `semver` 7.8.6 per `overrides`. `electron-builder` 26 verlangt noch die alten Versionen; mit Version 27 können die Einträge entfallen.
+- Sicherheit: Jeder VCS-Aufruf bekommt einen eigenen Client mit eigenem Zugriffstoken (`withToken`). Bisher lag das Token im gemeinsam genutzten Spring-Bean; bei gleichzeitigen Anfragen konnte ein Aufruf das Token einer anderen Verbindung verwenden. Test: `VcsClientFactoryTest`.
+- GitHub: Abgelehnte Push-Schritte nennen Schritt, HTTP-Status und Grund. Scheitert das Anlegen eines Pull oder Merge Requests, steht der Grund im Aufgabenkommentar. Test: `VcsPushTest`.
+- PR-Status: Geschlossene Pull Requests werden erkannt, eine fehlgeschlagene Pipeline wird einmal gemeldet, und vor dem Pipeline-Ende gemergte Aufgaben werden weiter abgefragt. Test: `DevOpsSchedulerTest`.
+- Priorität „High“ ist im hellen Design lesbar. Sie stand in Orange auf Braun, einem Rest des dunklen Designs.
+- GitLab: Vorhandene Dateien werden mit `update` statt `create` übertragen. GitLab lehnte bisher jeden Push ab, der eine bestehende Datei änderte.
+- Pull und Merge Requests zielen auf den Standard-Branch der VCS-Verbindung statt fest auf `main`.
+- Nach einer fehlgeschlagenen PR-Erstellung lässt sich der Schritt wiederholen.
+
 ### Hinzugefügt
-- Rückverfolgbare Agenten-Commits: Von ACTOR gepushter Code und gepushte Doku tragen die Trailer `Spec-Ref`, `Task-Ref` und `Assisted-by: ACTOR (<Modell>)` statt der festen Nachricht `actor: generated code`. Die Kennung kommt aus der importierten factory-spec/v1, auch bei Kind-Aufgaben; ohne gültige Spec entfällt `Spec-Ref`. ReleaseProof wertet die Trailer aus. Tests: `AgentCommitMessageTest` (5), `PushCodeServiceTest` (1).
+- Rückverfolgbare Agenten-Commits: Die Commit-Nachricht nennt die Aufgabe statt `actor: generated code` und trägt `Spec-Ref` (freigegebene Spec, auch für Teilaufgaben), `Task-Ref` und `Assisted-by: ACTOR (<Modell>)`; ohne bekanntes Modell steht nur `ACTOR`. Dieselben Zeilen stehen am Ende der PR-Beschreibung. Wurde das Spec-Dokument nach dem Import geändert, entfällt `Spec-Ref`. Tests: `ChangeMessageTest`, `PushCodeServiceTest`, `GitLabClientPushTest`.
 - Transaktionale Outbox für ACTOR-Ereignisse (WS-25 T4 / AK-1): `SdlcEventOutbox` reiht `task.created`, `task.done`, `review.feedback` und `merge.approved` in der Transaktion der fachlichen Änderung ein (Migration V9 `sdlc_event_outbox`). Das Relay (`@Scheduled`) sendet mit fester `event_id` und `X-SDLC-Event-Id`; 503/Netzfehler → Backoff, nach 5 Versuchen FAILED; 4xx außer 429 → REJECTED. Die Health-Anzeige zählt REJECTED/FAILED als nicht zugestellt. Test: `SdlcEventOutboxTest` (4, Testcontainers).
 - Health-Anzeige `sdlcEvents` und Zähler nicht zugestellter Ereignisse (WS-25 T8 / AK-4): Ohne `COMPANY_MCP_EVENTS_URL`, `COMPANY_MCP_SERVICE_TOKEN` oder `COMPANY_MCP_TENANT_ID` meldet `sdlcEvents` DOWN mit den Namen der fehlenden Einstellungen; die Readiness-Probe bleibt UP. Der Zähler `undelivered` zählt jedes Ereignis, das nicht gesendet wurde. Test: `SdlcEventHealthIndicatorTest` (2).
 - Schematest der Ereignis-Sender (`SdlcEventSchemaContractTest`, WS-25 T6 / AK-3): Die Umschläge von `task.created`, `task.done`, `review.feedback` und `merge.approved` werden gegen `sdlc-event-v1` und die Payload-Schemas aus dem vendored sdlc-contracts 2.2.0 geprüft. Test-Abhängigkeit `com.networknt:json-schema-validator` 2.0.8 (Jackson-2-Linie).

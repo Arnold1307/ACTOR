@@ -1,0 +1,12 @@
+# Nur im dev-Profil: Demo-Seed (db/seed-dev) zusätzlich zu den Schema-Migrationen.
+# Die Demo-Accounts teilen ein bekanntes Passwort und dürfen nie in Produktion landen.
+spring:
+  flyway:
+    locations: classpath:db/migration,classpath:db/seed-dev
+---
+# Nur im dev-Profil: OpenAPI-Ausgabe und Swagger-UI. Die Basis-Konfiguration schaltet sie ab.
+springdoc:
+  api-docs:
+    enabled: true
+  swagger-ui:
+    enabled: true

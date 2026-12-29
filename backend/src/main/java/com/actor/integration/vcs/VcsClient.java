@@ -5,9 +5,12 @@ import java.util.List;
 
 public interface VcsClient {
     void createBranch(String repoUrl, String branchName, String fromBranch);
-    void pushFiles(String repoUrl, String branchName, String message, List<FileContent> files);
-    /** Returns the URL. Throws IllegalStateException with a readable reason if it could not be created. */
+    void pushFiles(String repoUrl, String branchName, List<FileContent> files, String commitMessage);
     String createPullRequest(String repoUrl, String branch, String title, String body, String baseBranch);
+
+    /** The default branch as the provider reports it, not the one stored on the connection. */
+    String getDefaultBranch(String repoUrl);
+
     boolean testConnection(String repoUrl, String token);
 
     /** Returns raw file content, or null if the file does not exist. */

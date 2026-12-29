@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { CheckCircle2, GitBranch, FolderOpen, Loader, ExternalLink } from 'lucide-react'
 import { TaskAgentResult, DocChangesMetadata } from '../shared/types'
+import { useAppStore } from '../shared/store/useAppStore'
 import { tasksApi } from './tasks'
 import GitFileDiff from './GitFileDiff'
 import PushCodeDialog from './PushCodeDialog'
@@ -11,6 +12,7 @@ interface Props {
 }
 
 export default function DocChangesResult({ result, onResultUpdated }: Props) {
+  const { user, currentTeam } = useAppStore()
   const meta = result.metadata as DocChangesMetadata
   const [applying, setApplying] = useState(false)
   const [applyError, setApplyError] = useState<string | null>(null)
@@ -25,10 +27,18 @@ export default function DocChangesResult({ result, onResultUpdated }: Props) {
     if (!meta?.docFiles?.length) return
     setApplying(true)
     setApplyError(null)
+    const projectPath = user && currentTeam
+      ? await window.electron.getLocalProjectPath(user.id, currentTeam.id)
+      : null
+    if (!projectPath) {
+      setApplying(false)
+      setApplyError('Kein Projektordner gewählt. Bitte zuerst unter Connectivity festlegen.')
+      return
+    }
     const errors: string[] = []
     for (const f of meta.docFiles) {
       if (f.changeType === 'DELETED') continue
-      const res = await window.electron.writeFile(f.path, f.newContent)
+      const res = await window.electron.writeFile(`${projectPath}/${f.path}`, f.newContent)
       if (!res.success) errors.push(f.path)
     }
     setApplying(false)
@@ -46,8 +56,8 @@ export default function DocChangesResult({ result, onResultUpdated }: Props) {
       const res = await tasksApi.pushDocs(result.taskId, branchName || undefined)
       onResultUpdated(res)
       setShowPushDialog(false)
-    } catch {
-      setPushError('Fehler beim Pushen der Docs')
+    } catch (err: any) {
+      setPushError(err?.response?.data?.message ?? 'Fehler beim Pushen der Docs')
     } finally {
       setPushing(false)
     }
@@ -109,9 +119,9 @@ export default function DocChangesResult({ result, onResultUpdated }: Props) {
             Zu Branch pushen
           </button>
         )}
-        {isPushed && meta.coderBranchName && (
+        {isPushed && meta.branchUrl && (
           <button
-            onClick={() => window.electron.openExternal(`${meta.coderBranchName}`)}
+            onClick={() => window.electron.openExternal(meta.branchUrl!)}
             className="flex items-center gap-1.5 text-xs font-medium px-3 py-1.5 bg-bg-elevated text-fg-soft border border-border rounded-lg transition-colors"
           >
             <ExternalLink size={12} />
@@ -129,6 +139,7 @@ export default function DocChangesResult({ result, onResultUpdated }: Props) {
           onConfirm={handlePush}
           onCancel={() => setShowPushDialog(false)}
           pushing={pushing}
+          error={pushError}
         />
       )}
     </div>

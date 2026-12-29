@@ -19,16 +19,17 @@
     <properties>
         <java.version>25</java.version>
         <spring-ai.version>2.1.1</spring-ai.version>
-        <flyway.version>13.11.1</flyway.version>
-        <aspectj.version>1.9.26</aspectj.version>
+        <flyway.version>13.15.0</flyway.version>
+        <aspectj.version>1.9.27</aspectj.version>
         <test.excludedGroups>docker</test.excludedGroups>
     </properties>
 
     <repositories>
         <!--
-            Vendored Vertragspakete: de.sdlc:sdlc-contracts liegt in einem privaten
-            Quell-Repo und nirgends oeffentlich. Das fertige Artefakt (Pin auf den
-            Release-Tag) liegt unter backend/libs/maven-repo. Damit bauen
+            Vendored Vertragspakete: de.sdlc:sdlc-contracts liegt seit 22.12.2026 in
+            einem oeffentlichen Quell-Repo; das fertige Artefakt (Pin auf den
+            Release-Tag) liegt fuer reproduzierbare Offline-Builds unter
+            backend/libs/maven-repo. Damit bauen
             Docker-Image, CI und frische Klone ohne jegliche Zugangsdaten.
             Neu einspielen nach einem Versionswechsel: scripts/vendor-contracts.ps1
         -->
@@ -56,7 +57,7 @@
             <dependency>
                 <groupId>com.fasterxml.jackson</groupId>
                 <artifactId>jackson-bom</artifactId>
-                <version>2.22.4</version>
+                <version>2.23.1</version>
                 <type>pom</type>
                 <scope>import</scope>
             </dependency>
@@ -199,14 +200,14 @@
         <dependency>
             <groupId>org.json</groupId>
             <artifactId>json</artifactId>
-            <version>20260814</version>
+            <version>20261213</version>
         </dependency>
 
         <!-- SpringDoc OpenAPI -->
         <dependency>
             <groupId>org.springdoc</groupId>
             <artifactId>springdoc-openapi-starter-webmvc-ui</artifactId>
-            <version>3.3.0</version>
+            <version>3.3.1</version>
         </dependency>
 
         <!-- Test -->
@@ -226,7 +227,7 @@
         <dependency>
             <groupId>com.networknt</groupId>
             <artifactId>json-schema-validator</artifactId>
-            <version>2.0.8</version>
+            <version>3.0.9</version>
             <scope>test</scope>
         </dependency>
         <dependency>
@@ -265,7 +266,7 @@
                 <!-- WS-21 T3: ACTOR benötigt JDK 25+ und Maven 3.9+ -->
                 <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-enforcer-plugin</artifactId>
-                <version>3.7.0</version>
+                <version>3.8.0</version>
                 <executions>
                     <execution>
                         <id>enforce-toolchain</id>

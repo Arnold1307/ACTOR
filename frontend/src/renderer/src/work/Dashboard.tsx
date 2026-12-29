@@ -1,5 +1,5 @@
 import { DATA } from '../shared/dataPalette'
-import { useNavigate } from 'react-router-dom'
+import { Link } from 'react-router-dom'
 import {
   Kanban, List, FileText, MessageSquare, ArrowRight, UserCheck, Eye
 } from 'lucide-react'
@@ -13,33 +13,34 @@ function DashboardCard({
   color,
   badge,
   children,
-  onClick
+  to
 }: {
   icon: React.ElementType
   title: string
   color: string
   badge?: number
   children: React.ReactNode
-  onClick?: () => void
+  to: string
 }) {
   return (
     <div
-      onClick={onClick}
-      className={`bg-bg-surface rounded-xl border border-border p-4 flex flex-col gap-3 ${onClick ? 'cursor-pointer hover:border-border-strong transition-colors' : ''}`}
+      className="relative bg-bg-surface rounded-xl border border-border p-4 flex flex-col gap-3 hover:border-border-strong transition-colors"
     >
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-2">
           <div className="w-7 h-7 rounded-lg flex items-center justify-center" style={{ backgroundColor: `${color}22` }}>
             <Icon size={15} style={{ color }} />
           </div>
-          <h3 className="text-sm font-semibold text-fg">{title}</h3>
+          <h3 className="text-sm font-semibold text-fg">
+            <Link to={to} className="rounded after:absolute after:inset-0 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent">{title}</Link>
+          </h3>
           {badge !== undefined && badge > 0 && (
             <span className="min-w-[18px] h-[18px] px-1 rounded-full bg-red-500 text-white text-[10px] font-bold flex items-center justify-center">
               {badge > 99 ? '99+' : badge}
             </span>
           )}
         </div>
-        {onClick && <ArrowRight size={14} className="text-fg-muted" />}
+        <ArrowRight size={14} className="text-fg-muted" aria-hidden="true" />
       </div>
       {children}
     </div>
@@ -47,7 +48,6 @@ function DashboardCard({
 }
 
 export default function Dashboard() {
-  const navigate = useNavigate()
   const {
     activeSprint, backlogTasks, user, notes, setNotes,
     unreadMessageCount, documentCount
@@ -71,24 +71,24 @@ export default function Dashboard() {
       </div>
 
       {/* Top grid */}
-      <div className="grid grid-cols-4 gap-4">
+      <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
         {/* Meine Tasks — jede Task klickbar */}
-        <DashboardCard icon={UserCheck} title="Meine Tasks" color={DATA.indigo} onClick={() => navigate('/sprint')}>
+        <DashboardCard icon={UserCheck} title="Meine Tasks" color={DATA.indigo} to="/sprint">
           <div className="space-y-1.5">
             {myTasks.slice(0, 5).map((task) => (
-              <div
+              <Link
                 key={task.id}
-                onClick={(e) => { e.stopPropagation(); navigate(`/tasks/${task.id}`) }}
-                className="flex items-center gap-2 text-xs cursor-pointer hover:bg-bg-elevated rounded px-1 py-0.5 transition-colors -mx-1"
+                to={`/tasks/${task.id}`}
+                className="relative z-10 flex items-center gap-2 text-xs hover:bg-bg-elevated rounded px-1 py-0.5 transition-colors -mx-1 focus-visible:outline-2 focus-visible:outline-accent"
               >
                 <span className={`px-1.5 py-0.5 rounded text-[10px] font-medium shrink-0 ${PRIORITY_BADGE[task.priority]}`}>
                   {task.priority.charAt(0)}
                 </span>
                 <span className="text-fg-soft truncate flex-1">{task.title}</span>
-              </div>
+              </Link>
             ))}
             {myTasks.length === 0 && (
-              <p className="text-xs text-fg-muted italic">Keine zugewiesenen Tasks.</p>
+              <p className="text-xs text-fg-muted">Keine zugewiesenen Tasks. Sprint öffnen, um Aufgaben anzusehen.</p>
             )}
           </div>
           {myTasks.length > 5 && (
@@ -97,7 +97,7 @@ export default function Dashboard() {
         </DashboardCard>
 
         {/* Aktiver Sprint — Spalten + Task-Anzahl */}
-        <DashboardCard icon={Kanban} title="Sprint" color={DATA.violet} onClick={() => navigate('/sprint')}>
+        <DashboardCard icon={Kanban} title="Sprint" color={DATA.violet} to="/sprint">
           {activeSprint ? (
             <>
               <p className="text-xs text-fg-muted -mt-1 truncate">{activeSprint.name}</p>
@@ -122,7 +122,7 @@ export default function Dashboard() {
         </DashboardCard>
 
         {/* Backlog */}
-        <DashboardCard icon={List} title="Backlog" color={DATA.blue} onClick={() => navigate('/backlog')}>
+        <DashboardCard icon={List} title="Backlog" color={DATA.blue} to="/backlog">
           <div className="flex items-center justify-between">
             <span className="text-3xl font-bold text-fg">{backlogTasks.length}</span>
             <span className="text-sm text-fg-muted">offene Tasks</span>
@@ -141,7 +141,7 @@ export default function Dashboard() {
         </DashboardCard>
 
         {/* Doku — Quellenanzahl */}
-        <DashboardCard icon={FileText} title="Doku" color={DATA.green} onClick={() => navigate('/documentation')}>
+        <DashboardCard icon={FileText} title="Doku" color={DATA.green} to="/documentation">
           <div className="flex items-center justify-between">
             <span className="text-3xl font-bold text-fg">{documentCount}</span>
             <span className="text-sm text-fg-muted">{documentCount === 1 ? 'Quelle' : 'Quellen'}</span>
@@ -154,14 +154,14 @@ export default function Dashboard() {
         </DashboardCard>
       </div>
 
-      <div className="grid grid-cols-3 gap-4">
+      <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
         {/* Nachrichten — mit Ungelesen-Badge */}
         <DashboardCard
           icon={MessageSquare}
           title="Nachrichten"
           color={DATA.pink}
           badge={unreadMessageCount}
-          onClick={() => navigate('/messages')}
+          to="/messages"
         >
           {unreadMessageCount > 0 ? (
             <p className="text-sm text-fg-soft font-medium">
@@ -174,19 +174,19 @@ export default function Dashboard() {
         </DashboardCard>
 
         {/* Meine Beobachtungen */}
-        <DashboardCard icon={Eye} title="Meine Beobachtungen" color={DATA.amber} badge={myWatchedTasks.length} onClick={() => navigate('/sprint')}>
+        <DashboardCard icon={Eye} title="Meine Beobachtungen" color={DATA.amber} badge={myWatchedTasks.length} to="/sprint">
           <div className="space-y-1.5">
             {myWatchedTasks.slice(0, 4).map((task) => (
-              <div
+              <Link
                 key={task.id}
-                onClick={(e) => { e.stopPropagation(); navigate(`/tasks/${task.id}`) }}
-                className="flex items-center gap-2 text-xs cursor-pointer hover:bg-bg-elevated rounded px-1 py-0.5 transition-colors -mx-1"
+                to={`/tasks/${task.id}`}
+                className="relative z-10 flex items-center gap-2 text-xs hover:bg-bg-elevated rounded px-1 py-0.5 transition-colors -mx-1 focus-visible:outline-2 focus-visible:outline-accent"
               >
                 <span className={`px-1.5 py-0.5 rounded text-[10px] font-medium shrink-0 ${PRIORITY_BADGE[task.priority]}`}>
                   {task.priority.charAt(0)}
                 </span>
                 <span className="text-fg-soft truncate flex-1">{task.title}</span>
-              </div>
+              </Link>
             ))}
             {myWatchedTasks.length === 0 && (
               <p className="text-xs text-fg-muted italic">Keine beobachteten Tasks.</p>
@@ -199,8 +199,9 @@ export default function Dashboard() {
 
         {/* Notizen */}
         <div className="bg-bg-surface rounded-xl border border-border p-4">
-          <h3 className="text-sm font-semibold text-fg mb-3">Notizen</h3>
+          <label htmlFor="dashboard-notes" className="block text-sm font-semibold text-fg mb-3">Notizen</label>
           <textarea
+            id="dashboard-notes"
             value={notes}
             onChange={(e) => setNotes(e.target.value)}
             placeholder="Persönliche Notizen..."

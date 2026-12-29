@@ -1,6 +1,7 @@
 package com.actor.work.agent;
 
 import com.actor.integration.vcs.FileContent;
+import com.actor.integration.vcs.PushBranch;
 import com.actor.integration.vcs.VcsClient;
 import com.actor.integration.vcs.VcsClientFactory;
 import com.actor.integration.vcs.VcsConnection;
@@ -64,9 +65,11 @@ public class PushCodeService {
                         .orElseGet(() -> findFirstActiveVcs(task, userId))
                 : findFirstActiveVcs(task, userId);
 
-        String branchName = request.branchName() != null && !request.branchName().isBlank()
+        VcsClient client = vcsClientFactory.getClient(vcs);
+        String requestedBranch = request.branchName() != null && !request.branchName().isBlank()
                 ? request.branchName()
                 : "actor/task-" + taskId.toString().substring(0, 8);
+        String branchName = PushBranch.require(requestedBranch, client, vcs);
 
         @SuppressWarnings("unchecked")
         List<Map<String, String>> fileEntries = (List<Map<String, String>>) meta.getOrDefault("files", List.of());
@@ -74,7 +77,6 @@ public class PushCodeService {
                 .map(f -> new FileContent(f.get("path"), f.get("content")))
                 .toList();
 
-        VcsClient client = vcsClientFactory.getClient(vcs);
         try {
             client.createBranch(vcs.getRepoUrl(), branchName, vcs.getDefaultBranch());
         } catch (Exception e) {
@@ -82,8 +84,8 @@ public class PushCodeService {
         }
 
         if (!files.isEmpty()) {
-            client.pushFiles(vcs.getRepoUrl(), branchName,
-                    AgentCommitMessage.of("code", task, (String) meta.get("model")), files);
+            client.pushFiles(vcs.getRepoUrl(), branchName, files,
+                    ChangeMessage.commit("feat", task, (String) meta.get("model")));
         }
 
         String branchUrl = buildBranchUrl(vcs.getProvider(), vcs.getRepoUrl(), branchName);
@@ -114,10 +116,9 @@ public class PushCodeService {
 
         Map<String, Object> meta = resultService.parseMetadata(kbResult);
 
-        String branchName = determineBranch(request, meta, taskId);
-
         VcsConnection vcs = findFirstActiveVcs(task, userId);
         VcsClient client = vcsClientFactory.getClient(vcs);
+        String branchName = PushBranch.require(determineBranch(request, meta, taskId), client, vcs);
 
         try {
             client.createBranch(vcs.getRepoUrl(), branchName, vcs.getDefaultBranch());
@@ -133,14 +134,15 @@ public class PushCodeService {
                 .toList();
 
         if (!files.isEmpty()) {
-            client.pushFiles(vcs.getRepoUrl(), branchName,
-                    AgentCommitMessage.of("docs", task, (String) meta.get("model")), files);
+            client.pushFiles(vcs.getRepoUrl(), branchName, files,
+                    ChangeMessage.commit("docs", task, (String) meta.get("model")));
         }
 
         Map<String, Object> updatedMeta = new LinkedHashMap<>(meta);
         updatedMeta.put("status", "PUSHED");
         updatedMeta.put("pushedAt", Instant.now().toString());
         updatedMeta.put("coderBranchName", branchName);
+        updatedMeta.put("branchUrl", buildBranchUrl(vcs.getProvider(), vcs.getRepoUrl(), branchName));
 
         kbResult.setMetadata(resultService.toJson(updatedMeta));
         kbResult.setUpdatedAt(Instant.now());

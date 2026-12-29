@@ -72,6 +72,7 @@ Use the specialized agents in `agents/` for focused tasks:
 | `actor-backend` | Spring Boot, Java, REST, security, persistence |
 | `actor-frontend` | Electron, React, Zustand, and IPC |
 | `actor-quality-security` | Read-only correctness and security review |
+| `actor-electron-security` | Read-only review of Electron main, preload, IPC, and process launch |
 | `actor-devops` | Docker Compose, CI, and infrastructure |
 
-Skills in `skills/` provide repeatable workflows. Use `actor-endpoint` for REST contract changes, `actor-migration` for database schema changes, `actor-backend` or `actor-frontend` for implementation workflows, and `actor-verify` for verification guidance.
+Skills in `skills/` provide repeatable workflows. Use `actor-endpoint` for REST contract changes, `actor-migration` for database schema changes, `actor-ipc-bridge` for IPC channels, `actor-agent-run` for agent runs, pushes, and commit trailers, `actor-backend` or `actor-frontend` for implementation workflows, and `actor-verify` for verification guidance.

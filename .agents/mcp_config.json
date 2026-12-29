@@ -1,0 +1,27 @@
+{
+  "mcpServers": {
+    "gitlab-mcp": {
+      "command": "node",
+      "args": [
+        "{your-path}/gitlabmcp/dist/index.js"
+      ],
+      "env": {
+        "GITLAB_URL": "https://gitlab.com/",
+        "GITLAB_PROJECT_PATH": "collaborate/sandbox/{your-id}",
+        "GITLAB_ACCESS_TOKEN": "",
+        "NODE_ENV": "development",
+        "LOG_LEVEL": "INFO",
+        "LOG_DESTINATION": "/tmp/mcpserver.log"
+      },
+      "disabled": true
+    },
+    "chrome-devtools": {
+      "command": "npx",
+      "args": [
+        "-y",
+        "chrome-devtools-mcp@latest"
+      ],
+      "disabled": false
+    }
+  }
+}

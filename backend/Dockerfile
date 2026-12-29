@@ -1,5 +1,5 @@
 # Stage 1 — Build
-FROM maven:3.9-eclipse-temurin-25 AS build
+FROM maven:3.10.2-eclipse-temurin-27 AS build
 WORKDIR /app
 COPY pom.xml .
 # Vendored Vertragspakete (de.sdlc:*) aus backend/libs/maven-repo: liegen im Build-

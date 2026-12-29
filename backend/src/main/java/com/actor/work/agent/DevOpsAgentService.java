@@ -95,7 +95,9 @@ public class DevOpsAgentService {
         String failure = null;
         try {
             prUrl = client.createPullRequest(vcs.getRepoUrl(), branchName,
-                    "[ACTOR] " + task.getTitle(), prBody, vcs.getDefaultBranch());
+                    "[ACTOR] " + task.getTitle(),
+                    ChangeMessage.pullRequestBody(prBody, task, (String) coderMeta.get("model")),
+                    vcs.getDefaultBranch() != null ? vcs.getDefaultBranch() : "main");
             prNumber = extractPrNumber(prUrl);
         } catch (Exception e) {
             log.warn("PR creation failed: {}", e.getMessage());

@@ -2,6 +2,7 @@ package com.actor.integration.vcs;
 
 import okhttp3.*;
 import org.json.JSONArray;
+import org.json.JSONException;
 import org.json.JSONObject;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -68,7 +69,7 @@ public class GitLabClient implements VcsClient {
     }
 
     @Override
-    public void pushFiles(String repoUrl, String branchName, String message, List<FileContent> files) {
+    public void pushFiles(String repoUrl, String branchName, List<FileContent> files, String commitMessage) {
         String projectId = extractProjectId(repoUrl);
 
         try {
@@ -84,7 +85,7 @@ public class GitLabClient implements VcsClient {
 
             JSONObject body = new JSONObject();
             body.put("branch", branchName);
-            body.put("commit_message", message);
+            body.put("commit_message", commitMessage);
             body.put("actions", actions);
 
             Request request = new Request.Builder()
@@ -206,6 +207,23 @@ public class GitLabClient implements VcsClient {
             log.debug("Could not list files in {} from GitLab: {}", dirPath, e.getMessage());
         }
         return paths;
+    }
+
+    @Override
+    public String getDefaultBranch(String repoUrl) {
+        Request request = new Request.Builder()
+                .url(apiBase + "/projects/" + extractProjectId(repoUrl))
+                .addHeader("PRIVATE-TOKEN", token)
+                .build();
+        try (Response response = httpClient.newCall(request).execute()) {
+            if (!response.isSuccessful()) {
+                throw new IllegalStateException("GitLab konnte den Standard-Branch nicht nennen (HTTP "
+                        + response.code() + ").");
+            }
+            return new JSONObject(response.body().string()).getString("default_branch");
+        } catch (IOException | JSONException e) {
+            throw new IllegalStateException("GitLab: Standard-Branch konnte nicht gelesen werden.", e);
+        }
     }
 
     @Override

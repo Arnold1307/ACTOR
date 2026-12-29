@@ -5,7 +5,7 @@ services:
     environment:
       POSTGRES_DB: actor
       POSTGRES_USER: actor
-      POSTGRES_PASSWORD: ${DB_PASSWORD:-changeme}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-changeme} # portcullis:allow loopback-only local compose; prod guard requires a real password
     ports:
       - "127.0.0.1:${ACTOR_DB_HOST_PORT:-5432}:5432"
     volumes:
@@ -26,7 +26,7 @@ services:
     environment:
       DB_URL: jdbc:postgresql://postgres:5432/actor
       DB_USER: actor
-      DB_PASSWORD: ${DB_PASSWORD:-changeme}
+      DB_PASSWORD: ${DB_PASSWORD:-changeme} # portcullis:allow local compose only; DatabasePasswordGuard rejects this in prod
       ACTOR_AI_GATEWAY_BASE_URL: ${ACTOR_AI_GATEWAY_BASE_URL:-http://host.docker.internal:8080/llm}
       ACTOR_AI_GATEWAY_TOKEN: ${ACTOR_AI_GATEWAY_TOKEN:-}
       ACTOR_AI_GATEWAY_TENANT_ID: ${ACTOR_AI_GATEWAY_TENANT_ID:-}

@@ -68,8 +68,8 @@ ACTOR/
 
 ## Agents, Skills, Verification
 
-- Claude-Agenten in `.claude/agents/`: `architect`, `backend`, `devops`, `frontend`, `quality-security`
-- Skills in `.claude/skills/`: `actor-backend`, `actor-endpoint`, `actor-frontend`, `actor-migration`, `actor-verify` — vor „fertig“ `actor-verify` befolgen
+- Claude-Agenten in `.claude/agents/`: `architect`, `backend`, `devops`, `frontend`, `quality-security`, `actor-electron-security` (Main-Prozess, Preload, IPC)
+- Skills in `.claude/skills/`: `actor-backend`, `actor-endpoint`, `actor-frontend`, `actor-migration`, `actor-ipc-bridge` (Kanal zwischen Renderer und Main), `actor-agent-run` (Coder-Agent, Push, PR, Trailer), `actor-verify` — vor „fertig“ `actor-verify` befolgen
 - Andere Agenten (Gemini, Antigravity) lesen `AGENTS.md` → `GEMINI.md` und `.agents/`; Regeln dort und hier synchron halten
 - Neue Migration: Skill `actor-migration`; Schema nur in `db/migration`, Seeds nur in `db/seed-dev`
 

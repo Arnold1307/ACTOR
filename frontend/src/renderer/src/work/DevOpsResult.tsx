@@ -43,17 +43,24 @@ export default function DevOpsResult({ taskId, result, onResultUpdated }: Props)
     }
   }
 
-  if (!result || !meta) {
+  // Ohne PR gibt es nichts anzuzeigen; der Knopf bleibt, damit ein neuer Versuch möglich ist.
+  const failed = meta?.prStatus === 'ERROR'
+
+  if (!result || !meta || failed) {
     return (
       <div className="space-y-3">
-        <p className="text-xs text-fg-muted">Noch kein Pull Request erstellt.</p>
+        {failed
+          ? <p role="alert" className="text-xs text-red-700">
+              Der Pull Request konnte nicht erstellt werden. Bitte Verbindung und Rechte des Tokens prüfen. Der Branch {meta?.branchName} bleibt erhalten.
+            </p>
+          : <p className="text-xs text-fg-muted">Noch kein Pull Request erstellt.</p>}
         <button
           onClick={handleCreatePr}
           disabled={creating}
           className="flex items-center gap-1.5 text-xs font-medium px-3 py-1.5 bg-pink-100/20 hover:bg-pink-100/30 text-pink-700 border border-pink-900/40 rounded-lg transition-colors disabled:opacity-50"
         >
           {creating ? <Loader size={12} className="animate-spin" /> : <Play size={12} />}
-          {creating ? 'Erstellt PR…' : 'Pull Request erstellen'}
+          {creating ? 'Erstellt PR…' : failed ? 'Erneut versuchen' : 'Pull Request erstellen'}
         </button>
         {error && <p className="text-[11px] text-red-700">{error}</p>}
       </div>

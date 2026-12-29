@@ -45,29 +45,37 @@ export default function Sidebar({ isOpen }: { isOpen: boolean }) {
 
   interface NavItem { to: string; icon: LucideIcon; label: string; badge?: number }
 
-  const adminNavItems: NavItem[] = [
-    { to: '/admin-teams', icon: Building2, label: 'Teams' },
-    { to: '/admin-agents', icon: Bot, label: 'Agenten' },
-    { to: '/admin-users', icon: Users, label: 'Benutzer' },
-    { to: '/admin-audit', icon: Shield, label: 'Audit Log' },
-    { to: '/settings', icon: Settings, label: 'Settings' },
-    { to: '/info', icon: Info, label: 'Info' },
+  const adminNavGroups: { label: string; items: NavItem[] }[] = [
+    { label: 'Verwaltung', items: [
+      { to: '/admin-teams', icon: Building2, label: 'Teams' },
+      { to: '/admin-agents', icon: Bot, label: 'Agenten' },
+      { to: '/admin-users', icon: Users, label: 'Benutzer' },
+      { to: '/admin-audit', icon: Shield, label: 'Audit Log' },
+    ] },
+    { label: 'System', items: [
+      { to: '/settings', icon: Settings, label: 'Settings' },
+      { to: '/info', icon: Info, label: 'Info' },
+    ] },
   ]
 
-  const userNavItems: NavItem[] = [
-    { to: '/dashboard', icon: LayoutDashboard, label: 'Dashboard' },
-    { to: '/sprint', icon: Kanban, label: 'Tasks / Sprint' },
-    { to: '/backlog', icon: List, label: 'Backlog' },
-    { to: '/harnesses', icon: FlaskConical, label: 'Harness Hub' },
-    { to: '/connectivity', icon: GitBranch, label: 'Verbindungen' },
-    { to: '/team', icon: Building2, label: 'Team' },
-    { to: '/personal-details', icon: CalendarDays, label: 'Mein Profil' },
-    { to: '/documentation', icon: FileText, label: 'Dokumentation' },
-    { to: '/messages', icon: MessageSquare, label: 'Nachrichten', badge: unreadMessageCount },
-    { to: '/info', icon: Info, label: 'Info' },
+  const userNavGroups: { label: string; items: NavItem[] }[] = [
+    { label: 'Arbeit', items: [
+      { to: '/dashboard', icon: LayoutDashboard, label: 'Dashboard' },
+      { to: '/sprint', icon: Kanban, label: 'Tasks / Sprint' },
+      { to: '/backlog', icon: List, label: 'Backlog' },
+      { to: '/harnesses', icon: FlaskConical, label: 'Harness Hub' },
+      { to: '/connectivity', icon: GitBranch, label: 'Verbindungen' },
+    ] },
+    { label: 'Zusammenarbeit', items: [
+      { to: '/team', icon: Building2, label: 'Team' },
+      { to: '/personal-details', icon: CalendarDays, label: 'Mein Profil' },
+      { to: '/documentation', icon: FileText, label: 'Dokumentation' },
+      { to: '/messages', icon: MessageSquare, label: 'Nachrichten', badge: unreadMessageCount },
+      { to: '/info', icon: Info, label: 'Info' },
+    ] },
   ]
 
-  const navItems = isAdmin ? adminNavItems : userNavItems
+  const navGroups = isAdmin ? adminNavGroups : userNavGroups
 
   return (
     <aside
@@ -93,46 +101,52 @@ export default function Sidebar({ isOpen }: { isOpen: boolean }) {
       </div>
 
       {/* Navigation */}
-      <nav className="flex-1 p-2 space-y-0.5">
-        {navItems.map(({ to, icon: Icon, label, badge }) => (
-          <NavLink
-            key={to}
-            to={to}
-            title={isOpen ? undefined : label}
-            className={({ isActive }) =>
-              `flex items-center gap-3 px-3 py-2 rounded-lg text-sm transition-colors group ${
-                isActive
-                  ? 'bg-accent text-white font-medium'
-                  : 'text-fg-muted hover:text-fg hover:bg-bg-hover'
-              } ${!isOpen ? 'justify-center px-0' : ''}`
-            }
-          >
-            {({ isActive }) => (
-              <>
-                <div className="relative shrink-0">
-                  <Icon size={16} />
-                  {!isOpen && badge !== undefined && badge > 0 && (
-                    <span className="absolute -top-1 -right-1 min-w-[14px] h-[14px] px-0.5 rounded-full bg-red-500 text-white text-[9px] font-bold flex items-center justify-center">
-                      {badge > 9 ? '9+' : badge}
-                    </span>
-                  )}
-                </div>
-                {isOpen && (
+      <nav aria-label="Hauptnavigation" className="min-h-0 flex-1 overflow-y-auto p-2 space-y-0.5">
+        {navGroups.map((group) => (
+          <div key={group.label}>
+            {isOpen && <p className="px-3 pt-3 pb-1 text-xs font-semibold text-fg-muted">{group.label}</p>}
+            {group.items.map(({ to, icon: Icon, label, badge }) => (
+              <NavLink
+                key={to}
+                to={to}
+                aria-label={badge ? `${label}, ${badge} ungelesen` : label}
+                title={isOpen ? undefined : label}
+                className={({ isActive }) =>
+                  `flex items-center gap-3 px-3 py-2 rounded-lg text-sm transition-colors group ${
+                    isActive
+                      ? 'bg-accent text-white font-medium'
+                      : 'text-fg-muted hover:text-fg hover:bg-bg-hover'
+                  } ${!isOpen ? 'justify-center px-0' : ''}`
+                }
+              >
+                {({ isActive }) => (
                   <>
-                    <span className="flex-1">{label}</span>
-                    {badge !== undefined && badge > 0 && (
-                      <span className="min-w-[18px] h-[18px] px-1 rounded-full bg-red-500 text-white text-[10px] font-bold flex items-center justify-center">
-                        {badge > 99 ? '99+' : badge}
-                      </span>
-                    )}
-                    {isActive && (badge === undefined || badge === 0) && (
-                      <ChevronRight size={14} className="shrink-0 opacity-70" />
+                    <div className="relative shrink-0">
+                      <Icon size={16} />
+                      {!isOpen && badge !== undefined && badge > 0 && (
+                        <span className="absolute -top-1 -right-1 min-w-[14px] h-[14px] px-0.5 rounded-full bg-red-500 text-white text-[9px] font-bold flex items-center justify-center">
+                          {badge > 9 ? '9+' : badge}
+                        </span>
+                      )}
+                    </div>
+                    {isOpen && (
+                      <>
+                        <span className="flex-1">{label}</span>
+                        {badge !== undefined && badge > 0 && (
+                          <span className="min-w-[18px] h-[18px] px-1 rounded-full bg-red-500 text-white text-[10px] font-bold flex items-center justify-center">
+                            {badge > 99 ? '99+' : badge}
+                          </span>
+                        )}
+                        {isActive && (badge === undefined || badge === 0) && (
+                          <ChevronRight size={14} className="shrink-0 opacity-70" />
+                        )}
+                      </>
                     )}
                   </>
                 )}
-              </>
-            )}
-          </NavLink>
+              </NavLink>
+            ))}
+          </div>
         ))}
       </nav>
 

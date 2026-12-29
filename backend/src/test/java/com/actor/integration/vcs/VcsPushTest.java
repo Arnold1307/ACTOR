@@ -35,8 +35,8 @@ class VcsPushTest {
         respond(404, "");
         respond(201, "{}");
 
-        gitlab.pushFiles(GITLAB_REPO, "actor/task-1", "msg",
-                List.of(new FileContent("docs/alt es.md", "a"), new FileContent("neu.md", "b")));
+        gitlab.pushFiles(GITLAB_REPO, "actor/task-1",
+                List.of(new FileContent("docs/alt es.md", "a"), new FileContent("neu.md", "b")), "msg");
 
         RecordedRequest check = server.takeRequest();
         assertThat(check.getMethod()).isEqualTo("HEAD");
@@ -52,7 +52,7 @@ class VcsPushTest {
     void gitlabDoesNotGuessWhenTheCheckIsRefused() {
         respond(403, "");
 
-        assertThatThrownBy(() -> gitlab.pushFiles(GITLAB_REPO, "b", "msg", List.of(new FileContent("a.md", "a"))))
+        assertThatThrownBy(() -> gitlab.pushFiles(GITLAB_REPO, "b", List.of(new FileContent("a.md", "a")), "msg"))
                 .isInstanceOf(IllegalStateException.class).hasMessageContaining("403");
         assertThat(server.getRequestCount()).isEqualTo(1);
     }
@@ -63,7 +63,7 @@ class VcsPushTest {
         respond(200, "{\"tree\":{\"sha\":\"t0\"}}");
         respond(403, "{\"message\":\"Resource not accessible\"}");
 
-        assertThatThrownBy(() -> github.pushFiles(GITHUB_REPO, "b", "msg", List.of(new FileContent("a.md", "a"))))
+        assertThatThrownBy(() -> github.pushFiles(GITHUB_REPO, "b", List.of(new FileContent("a.md", "a")), "msg"))
                 .isInstanceOf(IllegalStateException.class)
                 .hasMessage("GitHub: Dateien anlegen fehlgeschlagen (HTTP 403): Resource not accessible");
     }
@@ -92,6 +92,19 @@ class VcsPushTest {
         assertThat(info.pipelineStatus()).isEqualTo("FAILED");
         server.takeRequest();
         assertThat(server.takeRequest().getPath()).isEqualTo("/api/repos/acme/shop/commits/abc/check-runs");
+    }
+
+    @Test
+    void providersNameTheirDefaultBranch() throws Exception {
+        respond(200, "{\"default_branch\":\"trunk\"}");
+        respond(200, "{\"default_branch\":\"develop\"}");
+        respond(200, "{\"default_branch\":null}");
+
+        assertThat(github.getDefaultBranch(GITHUB_REPO)).isEqualTo("trunk");
+        assertThat(gitlab.getDefaultBranch(GITLAB_REPO)).isEqualTo("develop");
+        assertThatThrownBy(() -> gitlab.getDefaultBranch(GITLAB_REPO)).isInstanceOf(IllegalStateException.class);
+        assertThat(server.takeRequest().getPath()).isEqualTo("/api/repos/acme/shop");
+        assertThat(server.takeRequest().getPath()).isEqualTo("/api/projects/acme%2Fshop");
     }
 
     @Test

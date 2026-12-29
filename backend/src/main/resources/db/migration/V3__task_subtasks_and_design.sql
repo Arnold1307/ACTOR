@@ -1,0 +1,8 @@
+-- ============================================================
+-- V3 — Task Subtasks & Design Approval
+-- ============================================================
+
+ALTER TABLE tasks ADD COLUMN IF NOT EXISTS parent_id UUID REFERENCES tasks(id) ON DELETE CASCADE;
+ALTER TABLE tasks ADD COLUMN IF NOT EXISTS design_approved BOOLEAN NOT NULL DEFAULT FALSE;
+
+CREATE INDEX IF NOT EXISTS idx_tasks_parent ON tasks (parent_id);

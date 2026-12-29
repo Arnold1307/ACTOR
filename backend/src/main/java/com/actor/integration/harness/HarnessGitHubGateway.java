@@ -26,9 +26,9 @@ public class HarnessGitHubGateway {
     ) {
         GitHubClient client = client(token);
         client.createBranch(repositoryUrl, branchName, baseBranch);
-        client.pushFiles(repositoryUrl, branchName, title, List.of(
+        client.pushFiles(repositoryUrl, branchName, List.of(
                 new FileContent("harnesses/registry.json", registryJson)
-        ));
+        ), title);
         return client.createPullRequest(repositoryUrl, branchName, title, description, baseBranch);
     }
 
