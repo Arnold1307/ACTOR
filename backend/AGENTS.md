@@ -9,4 +9,5 @@ Key points:
 - Enforce `@PreAuthorize("@teamSecurity.isMember(#teamId)")` on team-scoped controllers.
 - Use Flyway migrations for schema evolution (`ddl-auto: validate`).
 - SLF4J structured logging only (`@Slf4j`).
+- Only change Rulewright `*Contract.java`, `src/test/contracts`, and `*ContractTest.java` when explicitly requested; never set `rulewright.approve`, `checkStrength = false`, `allowed`, narrow test values, or lower `tries`.
 - Run `mvn compile -DskipTests` and `mvn test` to verify changes.

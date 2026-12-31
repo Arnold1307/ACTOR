@@ -23,6 +23,7 @@
         <aspectj.version>1.9.27</aspectj.version>
         <test.excluded.docker>docker</test.excluded.docker>
         <test.excluded.contracts>contracts</test.excluded.contracts>
+        <rulewright.version>0.5.0</rulewright.version>
     </properties>
 
     <repositories>
@@ -30,9 +31,10 @@
             Vendored Vertragspakete: de.sdlc:sdlc-contracts liegt seit 22.12.2026 in
             einem oeffentlichen Quell-Repo; das fertige Artefakt (Pin auf den
             Release-Tag) liegt fuer reproduzierbare Offline-Builds unter
-            backend/libs/maven-repo. Damit bauen
+            backend/libs/maven-repo. Ebenfalls dort vendoriert: Rulewright 0.5.0
+            (io.github.arnold1307:rulewright-*). Damit bauen
             Docker-Image, CI und frische Klone ohne jegliche Zugangsdaten.
-            Neu einspielen nach einem Versionswechsel: scripts/vendor-contracts.ps1
+            Neu einspielen nach einem Versionswechsel: scripts/vendor-contracts.ps1 (bzw. siehe libs/README.md)
         -->
         <repository>
             <id>actor-vendored</id>
@@ -72,6 +74,12 @@
             <artifactId>sdlc-contracts</artifactId>
             <version>2.2.0</version>
             <scope>compile</scope>
+        </dependency>
+        <!-- Contract annotations only; the checks run in tests, see rulewright-test -->
+        <dependency>
+            <groupId>io.github.arnold1307</groupId>
+            <artifactId>rulewright-annotations</artifactId>
+            <version>${rulewright.version}</version>
         </dependency>
 
         <!-- Spring Boot Starters -->
@@ -257,6 +265,12 @@
             <groupId>com.squareup.okhttp3</groupId>
             <artifactId>mockwebserver</artifactId>
             <version>5.5.1</version>
+            <scope>test</scope>
+        </dependency>
+        <dependency>
+            <groupId>io.github.arnold1307</groupId>
+            <artifactId>rulewright-test</artifactId>
+            <version>${rulewright.version}</version>
             <scope>test</scope>
         </dependency>
     </dependencies>

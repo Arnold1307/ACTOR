@@ -25,7 +25,7 @@ import java.util.List;
 import java.util.UUID;
 
 @Service
-public class SprintService {
+public class SprintService implements SprintContract {
 
     /** Minimale Sprint-Laufzeit — Spiegelbild der Client-Regel in work/sprintValidation.ts. */
     private static final int MIN_SPRINT_DURATION_DAYS = 3;
@@ -54,6 +54,7 @@ public class SprintService {
                 .map(mapper::toSprintDto).toList();
     }
 
+    @Override
     @Transactional
     public SprintDto create(UUID teamId, CreateSprintRequest req) {
         Team team = teamRepository.findById(teamId)

@@ -35,3 +35,8 @@ For full architectural blueprints, detailed documentation, and commands, consult
    - Always run the relevant build and test suite after making modifications:
      - Frontend: `npm run build` or `npm test` inside `frontend/`
      - Backend: `mvn compile -DskipTests` or `mvn test` inside `backend/`
+
+4. **Rulewright Contracts**:
+   - Only change `*Contract.java`, files in `backend/src/test/contracts`, and acceptance tests (`@ContractTest`, `@ContractApproval`, `@TestValueSource`) when the task explicitly asks for it.
+   - Never set `rulewright.approve`, use `checkStrength = false`, add to `allowed`, narrow test values, or lower `tries` to turn a test green.
+   - When a contract test fails, follow the counterexample and fix the implementation. Report acceptance reports in `backend/target/contracts`.

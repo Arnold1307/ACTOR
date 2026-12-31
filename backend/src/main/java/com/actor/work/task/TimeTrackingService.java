@@ -12,7 +12,7 @@ import java.util.List;
 import java.util.UUID;
 
 @Service
-public class TimeTrackingService {
+public class TimeTrackingService implements TimeTrackingContract {
 
     private final TaskTimeEntryRepository entryRepository;
     private final TaskRepository taskRepository;
@@ -44,6 +44,7 @@ public class TimeTrackingService {
         return toDto(entryRepository.save(entry));
     }
 
+    @Override
     @Transactional
     public TaskTimeEntryDto stop(UUID taskId, UUID entryId, UUID userId) {
         TaskTimeEntry entry = entryRepository.findById(entryId)
