@@ -5,6 +5,7 @@ import com.actor.shared.mapper.DtoMapper;
 import com.actor.team.Team;
 import com.actor.team.TeamRepository;
 import com.actor.work.backlog.BacklogRepository;
+import com.actor.work.backlog.Backlog;
 import com.actor.work.task.Task;
 import com.actor.work.task.TaskColumn;
 import com.actor.work.task.TaskDto;
@@ -229,7 +230,7 @@ class SprintServiceTest {
         when(sprintRepository.findById(sprintId)).thenReturn(Optional.empty());
 
         // Act & Assert
-        assertThatThrownBy(() -> sprintService.getById(sprintId))
+        assertThatThrownBy(() -> sprintService.getById(teamId, sprintId))
                 .isInstanceOf(ResourceNotFoundException.class)
                 .hasMessageContaining("Sprint not found");
     }
@@ -244,7 +245,7 @@ class SprintServiceTest {
         when(mapper.toSprintDto(sprint)).thenReturn(expectedDto);
 
         // Act
-        SprintDto result = sprintService.getById(sprintId);
+        SprintDto result = sprintService.getById(teamId, sprintId);
 
         // Assert
         assertThat(result.id()).isEqualTo(sprintId);
@@ -293,7 +294,7 @@ class SprintServiceTest {
         UUID taskId = UUID.randomUUID();
 
         // Act & Assert
-        assertThatThrownBy(() -> sprintService.moveTaskToSprint(sprintId, taskId))
+        assertThatThrownBy(() -> sprintService.moveTaskToSprint(teamId, sprintId, taskId))
                 .isInstanceOf(IllegalArgumentException.class)
                 .hasMessageContaining("Tasks können nicht in einen abgeschlossenen Sprint verschoben werden");
     }
@@ -306,10 +307,13 @@ class SprintServiceTest {
         when(sprintRepository.findById(sprintId)).thenReturn(Optional.of(activeSprint));
 
         UUID taskId = UUID.randomUUID();
+        Backlog teamBacklog = new Backlog();
+        teamBacklog.setTeam(team);
         Task task = new Task();
         task.setId(taskId);
         task.setTitle("Test Task");
         task.setColumn(TaskColumn.REQUIREMENT_ENGINEER);
+        task.setBacklog(teamBacklog);
         when(taskRepository.findById(taskId)).thenReturn(Optional.of(task));
 
         Task savedTask = new Task();
@@ -324,7 +328,7 @@ class SprintServiceTest {
         when(mapper.toTaskDto(any(Task.class))).thenReturn(expectedDto);
 
         // Act
-        TaskDto result = sprintService.moveTaskToSprint(sprintId, taskId);
+        TaskDto result = sprintService.moveTaskToSprint(teamId, sprintId, taskId);
 
         // Assert
         assertThat(result).isNotNull();
@@ -348,7 +352,7 @@ class SprintServiceTest {
         SprintStatusRequest req = new SprintStatusRequest(SprintStatus.ACTIVE);
 
         // Act & Assert
-        assertThatThrownBy(() -> sprintService.updateStatus(sprintId, req))
+        assertThatThrownBy(() -> sprintService.updateStatus(teamId, sprintId, req))
                 .isInstanceOf(IllegalArgumentException.class)
                 .hasMessageContaining("Team already has an active sprint");
     }
@@ -365,7 +369,7 @@ class SprintServiceTest {
         UpdateSprintRequest req = new UpdateSprintRequest(null, null, null, LocalDate.now());
 
         // Act & Assert
-        assertThatThrownBy(() -> sprintService.update(sprintId, req))
+        assertThatThrownBy(() -> sprintService.update(teamId, sprintId, req))
                 .isInstanceOf(IllegalArgumentException.class)
                 .hasMessageContaining("Enddatum");
         verify(sprintRepository, never()).save(any(Sprint.class));
@@ -384,7 +388,7 @@ class SprintServiceTest {
         UpdateSprintRequest req = new UpdateSprintRequest(null, null, null, LocalDate.now().plusDays(12));
 
         // Act
-        SprintDto result = sprintService.update(sprintId, req);
+        SprintDto result = sprintService.update(teamId, sprintId, req);
 
         // Assert
         assertThat(result).isNotNull();
@@ -404,7 +408,7 @@ class SprintServiceTest {
         UpdateSprintRequest req = new UpdateSprintRequest(null, null, null, LocalDate.now().plusDays(20));
 
         // Act
-        SprintDto result = sprintService.update(sprintId, req);
+        SprintDto result = sprintService.update(teamId, sprintId, req);
 
         // Assert — Verlaengern ueberschneidet sich nur mit sich selbst
         assertThat(result).isNotNull();
@@ -424,7 +428,7 @@ class SprintServiceTest {
         UpdateSprintRequest req = new UpdateSprintRequest(null, null, null, LocalDate.now().plusDays(15));
 
         // Act & Assert
-        assertThatThrownBy(() -> sprintService.update(sprintId, req))
+        assertThatThrownBy(() -> sprintService.update(teamId, sprintId, req))
                 .isInstanceOf(IllegalArgumentException.class)
                 .hasMessageContaining("in diesem Zeitraum existiert schon ein Sprint");
         verify(sprintRepository, never()).save(any(Sprint.class));
@@ -446,7 +450,7 @@ class SprintServiceTest {
         UpdateSprintRequest req = new UpdateSprintRequest(null, null, null, LocalDate.now().plusDays(15));
 
         // Act
-        SprintDto result = sprintService.update(sprintId, req);
+        SprintDto result = sprintService.update(teamId, sprintId, req);
 
         // Assert
         assertThat(result).isNotNull();

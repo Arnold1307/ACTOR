@@ -77,15 +77,13 @@ public class SprintService implements SprintContract {
     }
 
     @Transactional(readOnly = true)
-    public SprintDto getById(UUID sprintId) {
-        return mapper.toSprintDto(sprintRepository.findById(sprintId)
-                .orElseThrow(() -> new ResourceNotFoundException("Sprint not found")));
+    public SprintDto getById(UUID teamId, UUID sprintId) {
+        return mapper.toSprintDto(findSprint(teamId, sprintId));
     }
 
     @Transactional
-    public SprintDto update(UUID sprintId, UpdateSprintRequest req) {
-        Sprint sprint = sprintRepository.findById(sprintId)
-                .orElseThrow(() -> new ResourceNotFoundException("Sprint not found"));
+    public SprintDto update(UUID teamId, UUID sprintId, UpdateSprintRequest req) {
+        Sprint sprint = findSprint(teamId, sprintId);
         LocalDate start = req.startDate() != null ? req.startDate() : sprint.getStartDate();
         LocalDate end = req.endDate() != null ? req.endDate() : sprint.getEndDate();
         validateEditedRange(sprint.getTeam().getId(), sprintId, start, end);
@@ -97,9 +95,8 @@ public class SprintService implements SprintContract {
     }
 
     @Transactional
-    public SprintDto updateStatus(UUID sprintId, SprintStatusRequest req) {
-        Sprint sprint = sprintRepository.findById(sprintId)
-                .orElseThrow(() -> new ResourceNotFoundException("Sprint not found"));
+    public SprintDto updateStatus(UUID teamId, UUID sprintId, SprintStatusRequest req) {
+        Sprint sprint = findSprint(teamId, sprintId);
         if (req.status() == SprintStatus.ACTIVE) {
             sprintRepository.findByTeamIdAndStatus(sprint.getTeam().getId(), SprintStatus.ACTIVE)
                     .ifPresent(active -> { throw new IllegalArgumentException("Team already has an active sprint"); });
@@ -109,13 +106,13 @@ public class SprintService implements SprintContract {
     }
 
     @Transactional
-    public TaskDto moveTaskToSprint(UUID sprintId, UUID taskId) {
-        Sprint sprint = sprintRepository.findById(sprintId)
-                .orElseThrow(() -> new ResourceNotFoundException("Sprint not found"));
+    public TaskDto moveTaskToSprint(UUID teamId, UUID sprintId, UUID taskId) {
+        Sprint sprint = findSprint(teamId, sprintId);
         if (sprint.getStatus() == SprintStatus.COMPLETED) {
             throw new IllegalArgumentException("Tasks können nicht in einen abgeschlossenen Sprint verschoben werden");
         }
         Task task = taskRepository.findById(taskId)
+                .filter(t -> belongsToTeam(t, teamId))
                 .orElseThrow(() -> new ResourceNotFoundException("Task not found"));
         task.setBacklog(null);
         task.setSprint(sprint);
@@ -124,9 +121,9 @@ public class SprintService implements SprintContract {
 
     @Transactional
     public TaskDto moveTaskToBacklog(UUID teamId, UUID sprintId, UUID taskId) {
-        sprintRepository.findById(sprintId)
-                .orElseThrow(() -> new ResourceNotFoundException("Sprint not found"));
+        findSprint(teamId, sprintId);
         Task task = taskRepository.findById(taskId)
+                .filter(t -> belongsToTeam(t, teamId))
                 .orElseThrow(() -> new ResourceNotFoundException("Task not found"));
         Backlog backlog = backlogRepository.findByTeamId(teamId)
                 .orElseThrow(() -> new ResourceNotFoundException("Backlog not found"));
@@ -137,11 +134,7 @@ public class SprintService implements SprintContract {
 
     @Transactional
     public SprintCompletionResultDto complete(UUID teamId, UUID sprintId, UUID userId) {
-        Sprint sprint = sprintRepository.findById(sprintId)
-                .orElseThrow(() -> new ResourceNotFoundException("Sprint not found"));
-        if (!sprint.getTeam().getId().equals(teamId)) {
-            throw new ResourceNotFoundException("Sprint not found");
-        }
+        Sprint sprint = findSprint(teamId, sprintId);
         sprint.setStatus(SprintStatus.COMPLETED);
         Sprint saved = sprintRepository.save(sprint);
         DocumentDto retroDocument = sprintDocumentService.generateRetroDocument(saved, userId);
@@ -150,11 +143,7 @@ public class SprintService implements SprintContract {
 
     @Transactional(readOnly = true)
     public SprintPlanningDto getPlanningData(UUID teamId, UUID completedSprintId) {
-        Sprint sprint = sprintRepository.findById(completedSprintId)
-                .orElseThrow(() -> new ResourceNotFoundException("Sprint not found"));
-        if (!sprint.getTeam().getId().equals(teamId)) {
-            throw new ResourceNotFoundException("Sprint not found");
-        }
+        Sprint sprint = findSprint(teamId, completedSprintId);
         List<TaskDto> suggestedTasks = sprint.getTasks().stream()
                 .filter(t -> t.getColumn() != TaskColumn.DEVOPS && t.getColumn() != TaskColumn.FINISH)
                 .map(mapper::toTaskDto)
@@ -168,12 +157,11 @@ public class SprintService implements SprintContract {
     }
 
     @Transactional
-    public void reorderTasks(UUID sprintId, List<UUID> taskIds) {
-        sprintRepository.findById(sprintId)
-                .orElseThrow(() -> new ResourceNotFoundException("Sprint not found"));
+    public void reorderTasks(UUID teamId, UUID sprintId, List<UUID> taskIds) {
+        findSprint(teamId, sprintId);
         for (int i = 0; i < taskIds.size(); i++) {
             final int pos = i;
-            taskRepository.findById(taskIds.get(i)).ifPresent(task -> {
+            taskRepository.findById(taskIds.get(i)).filter(t -> belongsToTeam(t, teamId)).ifPresent(task -> {
                 task.setPosition(pos);
                 taskRepository.save(task);
             });
@@ -181,9 +169,8 @@ public class SprintService implements SprintContract {
     }
 
     @Transactional(readOnly = true)
-    public BurndownDto getBurndown(UUID sprintId) {
-        Sprint sprint = sprintRepository.findById(sprintId)
-                .orElseThrow(() -> new ResourceNotFoundException("Sprint not found"));
+    public BurndownDto getBurndown(UUID teamId, UUID sprintId) {
+        Sprint sprint = findSprint(teamId, sprintId);
 
         List<Task> tasks = sprint.getTasks();
         int totalPoints = tasks.stream().mapToInt(t -> t.getVelocity() != null ? t.getVelocity() : 1).sum();
@@ -234,7 +221,7 @@ public class SprintService implements SprintContract {
         sprint.setEndDate(req.endDate());
         Sprint saved = sprintRepository.save(sprint);
         for (UUID taskId : req.taskIds()) {
-            taskRepository.findById(taskId).ifPresent(task -> {
+            taskRepository.findById(taskId).filter(t -> belongsToTeam(t, teamId)).ifPresent(task -> {
                 task.setBacklog(null);
                 task.setSprint(saved);
                 taskRepository.save(task);
@@ -242,6 +229,20 @@ public class SprintService implements SprintContract {
         }
         return mapper.toSprintDto(sprintRepository.findById(saved.getId())
                 .orElseThrow(() -> new ResourceNotFoundException("Sprint not found")));
+    }
+
+    /** Ein Sprint eines anderen Teams wird wie ein unbekannter Sprint behandelt. */
+    private Sprint findSprint(UUID teamId, UUID sprintId) {
+        return sprintRepository.findById(sprintId)
+                .filter(s -> s.getTeam().getId().equals(teamId))
+                .orElseThrow(() -> new ResourceNotFoundException("Sprint not found"));
+    }
+
+    /** Team einer Task über Sprint oder Backlog, wie in TeamSecurity.canAccessTask; ohne Zuordnung: verweigert. */
+    private static boolean belongsToTeam(Task task, UUID teamId) {
+        Team team = task.getSprint() != null ? task.getSprint().getTeam()
+                : task.getBacklog() != null ? task.getBacklog().getTeam() : null;
+        return team != null && team.getId().equals(teamId);
     }
 
     /**

@@ -42,21 +42,23 @@ public class SprintController {
     }
 
     @GetMapping("/{sprintId}")
+    @PreAuthorize("@teamSecurity.isMember(#teamId, authentication)")
     public SprintDto getById(@PathVariable UUID teamId, @PathVariable UUID sprintId) {
-        return sprintService.getById(sprintId);
+        return sprintService.getById(teamId, sprintId);
     }
 
     @PutMapping("/{sprintId}")
+    @PreAuthorize("@teamSecurity.isMember(#teamId, authentication)")
     public SprintDto update(@PathVariable UUID teamId, @PathVariable UUID sprintId,
                             @Valid @RequestBody UpdateSprintRequest req) {
-        return sprintService.update(sprintId, req);
+        return sprintService.update(teamId, sprintId, req);
     }
 
     @PatchMapping("/{sprintId}/status")
     @PreAuthorize("@teamSecurity.isMember(#teamId, authentication)")
     public SprintDto updateStatus(@PathVariable UUID teamId, @PathVariable UUID sprintId,
                                   @Valid @RequestBody SprintStatusRequest req) {
-        return sprintService.updateStatus(sprintId, req);
+        return sprintService.updateStatus(teamId, sprintId, req);
     }
 
     @PostMapping("/{sprintId}/tasks/{taskId}")
@@ -65,7 +67,7 @@ public class SprintController {
     public TaskDto moveTaskToSprint(@PathVariable UUID teamId,
                                     @PathVariable UUID sprintId,
                                     @PathVariable UUID taskId) {
-        return sprintService.moveTaskToSprint(sprintId, taskId);
+        return sprintService.moveTaskToSprint(teamId, sprintId, taskId);
     }
 
     @PatchMapping("/{sprintId}/tasks/reorder")
@@ -74,7 +76,7 @@ public class SprintController {
     public void reorderTasks(@PathVariable UUID teamId,
                              @PathVariable UUID sprintId,
                              @Valid @RequestBody ReorderTasksRequest req) {
-        sprintService.reorderTasks(sprintId, req.taskIds());
+        sprintService.reorderTasks(teamId, sprintId, req.taskIds());
     }
 
     @DeleteMapping("/{sprintId}/tasks/{taskId}")
@@ -97,7 +99,7 @@ public class SprintController {
     @GetMapping("/{sprintId}/burndown")
     @PreAuthorize("@teamSecurity.isMember(#teamId, authentication)")
     public BurndownDto getBurndown(@PathVariable UUID teamId, @PathVariable UUID sprintId) {
-        return sprintService.getBurndown(sprintId);
+        return sprintService.getBurndown(teamId, sprintId);
     }
 
     @GetMapping("/{sprintId}/planning")
