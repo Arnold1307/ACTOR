@@ -15,4 +15,4 @@ Erstelle eine neue Flyway-Migration für: $ARGUMENTS
 - `ddl-auto` bleibt auf `validate` — keine automatischen Schema-Änderungen
 - Bei pgvector-Spalten: `vector({dimensionen})` als Typ, passenden Index anlegen
 - NOT NULL Constraints und Foreign Keys konsequent setzen
-- Migration kurz testen: `./mvnw flyway:info` gibt Übersicht über Status
+- Migration kurz testen: `mvn flyway:info` gibt Übersicht über Status

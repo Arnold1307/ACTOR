@@ -3,7 +3,7 @@
 | Field        | Value                                       |
 |--------------|---------------------------------------------|
 | Date         | 2026-05-20                                  |
-| Author       | papplic.de@gmail.com                        |
+| Author       | Arnold1307                                  |
 | Status       | Draft — pending implementation              |
 | Replaces     | Existing ACTOR agent-role Kanban            |
 | Target user  | Tech-adjacent (PM, Designer) — non-developer but can read diffs and tolerate mild jargon |

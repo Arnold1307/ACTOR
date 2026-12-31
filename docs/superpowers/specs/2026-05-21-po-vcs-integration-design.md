@@ -3,7 +3,7 @@
 | Field       | Value                                                        |
 |-------------|--------------------------------------------------------------|
 | Date        | 2026-05-21                                                   |
-| Author      | papplic.de@gmail.com                                         |
+| Author      | Arnold1307                                                   |
 | Status      | Approved — ready for implementation planning                 |
 | Builds on   | Skill Board M1 (spec: `2026-05-20-superpowers-skill-board-design.md`) |
 

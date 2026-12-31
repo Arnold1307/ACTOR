@@ -3,7 +3,7 @@
 #
 # Nutzung:
 #   .\scripts\vendor-contracts.ps1 -Version 2.1.0
-#   .\scripts\vendor-contracts.ps1 -Version 2.1.0 -SourceDir C:\Develop\SDLC\sdlc-contracts
+#   .\scripts\vendor-contracts.ps1 -Version 2.1.0 -SourceDir ..\sdlc-contracts
 #
 # -SourceDir nutzt einen vorhandenen Clone, ohne ihn anzufassen: der Tag wird per
 # git archive in ein temporaeres Verzeichnis entpackt. Ohne -SourceDir wird der

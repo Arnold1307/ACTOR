@@ -847,7 +847,7 @@ docker compose up -d postgres
 
 # 3. Backend starten (Terminal 1)
 cd backend
-./mvnw spring-boot:run
+mvn spring-boot:run
 
 # 4. Frontend starten (Terminal 2)
 cd frontend
@@ -859,9 +859,9 @@ npm run dev
 
 ```bash
 cd backend
-./mvnw spring-boot:run       # Entwicklungsmodus
-./mvnw test                  # Tests
-./mvnw package -DskipTests   # Produktions-JAR
+mvn spring-boot:run       # Entwicklungsmodus
+mvn test                  # Tests
+mvn package -DskipTests   # Produktions-JAR
 ```
 
 ### Frontend-Commands
@@ -870,7 +870,7 @@ cd backend
 cd frontend
 npm run dev          # Entwicklungsmodus (Electron + Vite HMR)
 npm run build        # Produktions-Build
-npm run typecheck    # TypeScript prüfen
+npx tsc --noEmit     # TypeScript prüfen
 ```
 
 ### Docker-Profile

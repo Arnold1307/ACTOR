@@ -293,7 +293,7 @@ See `improvement-plan.md` for the risk assessment, feature ordering, and officia
 | S-2 | Flyway `V2__seed_data.sql` legte Demo-User mit bekanntem Passwort-Hash in jeder Umgebung an. Seed liegt in `db/seed-dev`, nur Profil `dev`. `FlywayLegacyV2UpgradeIntegrationTest` belegt den Upgrade-Pfad; bei bestehender V2-Historie ist einmalig `Flyway.repair()` nötig (D-9) | Hoch | Resolved (2026-10-24) |
 | B-0 | Security-Regeln für `/uploads` ohne Context-Path `/api/v1` griffen nie → anonyme Logo-Abrufe 403 | Mittel | Resolved (2026-10-24) |
 | TD-9 | `electron-store` 12 ist ESM-only; der CJS-Main-Build lädt den Default-Export explizit über `.default` (D-3) | Mittel | Resolved (2026-10-24) |
-| S-5 | Runtime- und Docker-Defaults enthielten veröffentlichte JWT-, AES- und LLM-Credentials. Fallbacks entfernt; Rotation erforderlich, AES-Secrets zuerst neu verschlüsseln. Git-Historie enthält den früheren Stand weiterhin | Kritisch | Mitigated; rotation open (2026-10-24) |
+| S-5 | Runtime- und Docker-Defaults enthielten veröffentlichte JWT-, AES- und LLM-Credentials. Fallbacks entfernt; Rotation erforderlich, AES-Secrets zuerst neu verschlüsseln. Dieses Repository enthält den früheren Stand nicht mehr | Kritisch | Mitigated; rotation open (2026-10-24) |
 | S-6 | Direktnachrichten-Endpunkt prüfte Teammitgliedschaft nur beim Absender, nicht beim Empfänger. Empfänger-Guard im Service + Regressionstests ergänzt | Mittel | Resolved (2026-10-25) |
 | TD-10 | Schneller Teamwechsel ließ verspätete API-Antworten falsche Teamdaten in den Store schreiben. Team-ID-Guard + Regressionstest ergänzt | Hoch | Resolved (2026-10-24) |
 | TD-11 | Mock-Demo-Routen waren in Produktionsbuilds erreichbar | Niedrig | Resolved (2026-10-24) |

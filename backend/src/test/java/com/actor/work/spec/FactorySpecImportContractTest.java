@@ -17,6 +17,7 @@ import com.actor.work.agent.AgentRepository;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.ArgumentCaptor;
@@ -48,11 +49,13 @@ import static org.assertj.core.api.Assertions.assertThat;
  * Vertrags-Tests fuer den factory-spec-Import gegen die gemeinsamen Konformitaetsdateien
  * aus {@code sdlc-contracts/fixtures/factory-spec}. Die Fixtures werden direkt gelesen,
  * nicht kopiert. Der Pfad laesst sich mit {@code -Dsdlc.contracts.fixtures=...} ueberschreiben.
- * Fehlt das Verzeichnis, schlagen die Tests fehl (kein stilles Ueberspringen).
+ * Sie laufen nur mit dem Maven-Profil {@code contracts}, weil die Fixtures in einem eigenen Repo
+ * liegen. Fehlt das Verzeichnis trotz aktivem Profil, schlagen die Tests fehl (kein stilles Ueberspringen).
  *
  * Der Service laeuft mit echtem Parser und echtem Controller, die Repositories sind Mocks.
  * Dadurch sind keine Datenbank und kein Docker noetig.
  */
+@Tag("contracts")
 @ExtendWith(MockitoExtension.class)
 class FactorySpecImportContractTest {
 

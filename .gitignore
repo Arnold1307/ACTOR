@@ -1,4 +1,4 @@
-﻿.claude/settings.local.json
+**/.claude/settings.local.json
 frontend/out
 frontend/node_modules
 backend/.idea

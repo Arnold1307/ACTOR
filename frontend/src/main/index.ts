@@ -1,13 +1,26 @@
-import { app, BrowserWindow, dialog, ipcMain, shell } from 'electron'
+import { app, BrowserWindow, dialog, ipcMain, net, protocol, shell } from 'electron'
 import { dirname, join } from 'path'
+import { pathToFileURL } from 'url'
 import { promises as fs } from 'fs'
 import { electronApp, optimizer, is } from '@electron-toolkit/utils'
 import { runStartupChecks } from './startup'
 import { getUser, setUser, clearUser, getBackendUrl, setBackendUrl, getAuthToken, setAuthToken, getPendingInviteToken, setPendingInviteToken, getLocalProjectPath, setLocalProjectPath, getAllProjectPaths, getNotes, setNotes, clearNotes } from './store'
-import { isSamePage, resolveProjectPath, safeExternalUrl } from './guards'
+import { isInside, isSamePage, resolveProjectPath, safeExternalUrl } from './guards'
 import { spawn } from 'child_process'
 
 let mainWindow: BrowserWindow | null = null
+
+// Die gebaute App lädt unter app://. statt file://: Nur diesen Ursprung lässt die CORS-Regel des Backends zu.
+const RENDERER_ROOT = join(__dirname, '../renderer')
+protocol.registerSchemesAsPrivileged([{ scheme: 'app', privileges: { standard: true, secure: true, supportFetchAPI: true } }])
+
+function serveRenderer(): void {
+  protocol.handle('app', (request) => {
+    const file = join(RENDERER_ROOT, decodeURIComponent(new URL(request.url).pathname))
+    if (!isInside(RENDERER_ROOT, file)) return new Response(null, { status: 404 })
+    return net.fetch(pathToFileURL(file).toString())
+  })
+}
 
 async function openExternal(url: unknown): Promise<void> {
   const safeUrl = safeExternalUrl(url)
@@ -77,7 +90,7 @@ function createWindow(): void {
   if (is.dev && process.env['ELECTRON_RENDERER_URL']) {
     mainWindow.loadURL(process.env['ELECTRON_RENDERER_URL'])
   } else {
-    mainWindow.loadFile(join(__dirname, '../renderer/index.html'))
+    mainWindow.loadURL('app://./index.html')
   }
 }
 
@@ -205,6 +218,7 @@ app.whenReady().then(() => {
     optimizer.watchWindowShortcuts(window)
   })
 
+  serveRenderer()
   registerIpcHandlers()
   createWindow()
 

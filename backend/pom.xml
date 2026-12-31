@@ -21,7 +21,8 @@
         <spring-ai.version>2.1.1</spring-ai.version>
         <flyway.version>13.15.0</flyway.version>
         <aspectj.version>1.9.27</aspectj.version>
-        <test.excludedGroups>docker</test.excludedGroups>
+        <test.excluded.docker>docker</test.excluded.docker>
+        <test.excluded.contracts>contracts</test.excluded.contracts>
     </properties>
 
     <repositories>
@@ -294,7 +295,7 @@
                 <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-surefire-plugin</artifactId>
                 <configuration>
-                    <excludedGroups>${test.excludedGroups}</excludedGroups>
+                    <excludedGroups>${test.excluded.docker} | ${test.excluded.contracts}</excludedGroups>
                 </configuration>
             </plugin>
         </plugins>
@@ -311,7 +312,18 @@
         <profile>
             <id>docker</id>
             <properties>
-                <test.excludedGroups></test.excludedGroups>
+                <test.excluded.docker>none</test.excluded.docker>
+            </properties>
+        </profile>
+        <!--
+            Aktiviert die mit @Tag("contracts") markierten Vertragstests. Sie brauchen die
+            Fixtures aus dem Repo sdlc-contracts:
+            mvn verify -Pcontracts -Dsdlc.contracts.fixtures=<pfad>/fixtures/factory-spec
+        -->
+        <profile>
+            <id>contracts</id>
+            <properties>
+                <test.excluded.contracts>none</test.excluded.contracts>
             </properties>
         </profile>
     </profiles>

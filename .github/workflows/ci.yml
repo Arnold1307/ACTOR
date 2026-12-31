@@ -32,6 +32,8 @@ jobs:
     name: Backend - Build and Test
     runs-on: ubuntu-latest
     timeout-minutes: 20
+    env:
+      HAS_CONTRACTS_KEY: ${{ secrets.CONTRACTS_DEPLOY_KEY != '' }}
 
     services:
       postgres:
@@ -69,7 +71,9 @@ jobs:
       # Die Integrationstests lesen die Vertrags-Fixtures aus dem Quell-Repo
       # (Systemproperty sdlc.contracts.fixtures). Aufgeloest wird de.sdlc:sdlc-contracts
       # daraus nicht — dafuer liegt das Artefakt vendored in backend/libs/maven-repo.
+      # Ohne den Deploy-Key (Forks) laufen alle Tests ausser @Tag("contracts").
       - name: Checkout shared contracts
+        if: env.HAS_CONTRACTS_KEY == 'true'
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: Arnold1307/sdlc-contracts
@@ -82,7 +86,13 @@ jobs:
       # unten bleibt fuer die Unit-Tests/Kontext-Properties bestehen.
       - name: Build and test (incl. Testcontainers ITs)
         working-directory: backend
-        run: mvn -B verify -Pdocker -Dsdlc.contracts.fixtures="$GITHUB_WORKSPACE/.contracts/fixtures/factory-spec"
+        run: |
+          if [[ "$HAS_CONTRACTS_KEY" == "true" ]]; then
+            mvn -B verify -Pdocker,contracts -Dsdlc.contracts.fixtures="$GITHUB_WORKSPACE/.contracts/fixtures/factory-spec"
+          else
+            echo "::warning::CONTRACTS_DEPLOY_KEY fehlt, Vertragstests (@Tag contracts) laufen nicht."
+            mvn -B verify -Pdocker
+          fi
         env:
           DB_URL: jdbc:postgresql://localhost:5432/actor_test
           DB_USER: actor

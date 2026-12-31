@@ -1,6 +1,6 @@
 # TODO – ACTOR
 
-Quelle: `C:\Develop\SDLC\Projektuebersicht.docx`, Kapitel 8 und 9. Die Nummern entsprechen der Reihenfolge aus Abschnitt 9.3 (1 = zuerst). Die Einordnung ist eine Einschätzung.
+Quelle: interne Projektübersicht, Kapitel 8 und 9. Die Nummern entsprechen der Reihenfolge aus Abschnitt 9.3 (1 = zuerst). Die Einordnung ist eine Einschätzung.
 
 ## Vorrang aus Kapitel 8
 
@@ -18,7 +18,5 @@ Quelle: `C:\Develop\SDLC\Projektuebersicht.docx`, Kapitel 8 und 9. Die Nummern e
 
 ## Offen (Stand 29.12.2026)
 
-- [ ] **GitHub-Actions-Billing / privates Repo:** CI-Jobs auf `main` (`52492954431`, `52492954498`) starten derzeit nicht (`recent account payments have failed or your spending limit needs to be increased`). Lokal am 29.12.: Backend `mvn verify` 316/316 grün, Frontend Vitest 97/97 + Build grün.
-- [ ] **Schlüsselrotation & Public-Schaltung:** Alte Zugangsdaten aus der früheren Historie rotieren und gecachte GitHub-`refs/pull/*` bereinigen, bevor `ACTOR` öffentlich geschaltet wird.
 - [ ] **Commit-Trailer (`Spec-Ref:`, `Task-Ref:`, `Assisted-by:`)** in echte Push-/PR-Läufe gegen GitHub/GitLab verifizieren (lokale `V9`-Outbox und Handoff-Tests grün).
 - [ ] **Live-Zustellung gegen laufenden `company-mcp`-/`SpecLab`-/`company-brain`-Stack** abnehmen (inkl. Skills aus `company-mcp` in Agenten-Prompts).

@@ -373,7 +373,7 @@ Zusätzlich gibt es **SPRINT_PLANNER** (Backlog-Priorisierung) und **CODE_REVIEW
 ### Voraussetzungen
 
 - **Docker Desktop** — für PostgreSQL (`docker-compose.yml`, Ports an `127.0.0.1` gebunden)
-- **Java 25+** — für das Backend
+- **Java 25+** und **Maven 3.9+** — für das Backend (entfällt beim Start mit `docker compose up -d`)
 - **Node.js 24 LTS** (`.nvmrc`) und **npm 10+** — für das Frontend
 - **company-mcp KI-Gateway** (optional für KI-Funktionen): `ACTOR_AI_GATEWAY_TOKEN`, `ACTOR_AI_GATEWAY_TENANT_ID`, `OPENAI_BASE_URL` (Basis `/llm`; direkte Provider-Schlüssel liegen seit WS-03 T14 nur noch in `company-mcp`)
 
@@ -388,14 +388,16 @@ cd ACTOR
 cp .env.example .env
 # .env befüllen: JWT_SECRET, ENCRYPTION_KEY, DB_PASSWORD (optional: ACTOR_AI_GATEWAY_*, OPENAI_BASE_URL)
 
-# 3. Datenbank starten
+# 3. Datenbank und Backend starten (Demo-Daten inklusive)
+docker compose up -d --build
+
+# 4. Alternativ das Backend ohne Container starten
 docker compose up -d postgres
-
-# 4. Backend starten
 cd backend
-SPRING_PROFILES_ACTIVE=standalone ./mvnw spring-boot:run
+set -a; . ../.env; set +a   # Werte aus .env laden (Git Bash unter Windows)
+SPRING_PROFILES_ACTIVE=standalone mvn spring-boot:run
 
-# 5. Frontend starten (neues Terminal)
+# 5. Frontend starten (neues Terminal, im Projektordner)
 cd frontend
 npm install
 npm run dev
@@ -411,9 +413,11 @@ Die Anwendung öffnet sich automatisch als Electron-Fenster. Beim ersten Start w
 
 ```bash
 cd backend
-SPRING_PROFILES_ACTIVE=standalone ./mvnw spring-boot:run
-./mvnw test                  # Tests ausführen (benötigt laufende DB)
-./mvnw package -DskipTests   # Produktions-JAR bauen
+set -a; . ../.env; set +a   # Werte aus .env laden (Git Bash unter Windows)
+SPRING_PROFILES_ACTIVE=standalone mvn spring-boot:run
+mvn test                     # Tests ohne Docker
+mvn verify -Pdocker          # zusätzlich Testcontainers-Integrationstests
+mvn package -DskipTests      # Produktions-JAR bauen
 ```
 
 ### Frontend
@@ -422,7 +426,7 @@ SPRING_PROFILES_ACTIVE=standalone ./mvnw spring-boot:run
 cd frontend
 npm run dev          # Entwicklungsmodus (Electron + Vite HMR)
 npm run build        # Produktions-Build
-npm run typecheck    # TypeScript prüfen
+npx tsc --noEmit     # TypeScript prüfen
 ```
 
 ### Docker
@@ -530,7 +534,7 @@ Task-Daten bereit. Zugang und Startanleitung: [Lokale Demo](docs/local-demo.md).
 
 | Phase | Status | Inhalt |
 |-------|--------|--------|
-| **Stabilisierung** | 🔄 Doing | Secret-Rotation, offener manueller End-to-End-Smoke-Test, Frontend-API-Grenzen |
+| **Stabilisierung** | 🔄 Doing | Offener manueller End-to-End-Smoke-Test, Frontend-API-Grenzen |
 | **Team-Workflow** | 📅 Geplant | Kapazitätsplanung, Definition of Done, Abhängigkeiten und Sprint-Risiken |
 | **Agent-Plattform** | 📅 Geplant | MCP-Tool-Freigaben, Auditierbarkeit, Abbruch/Fortsetzung und Kostenlimits |
 | **Technische Qualität** | 📅 Geplant | Route-Splitting, OpenAPI-Typen, Electron-End-to-End-Tests, einheitlicher DM-Kanal |
@@ -554,10 +558,8 @@ MIT-Lizenz – siehe [`LICENSE`](LICENSE). Sicherheitsmeldungen siehe [`SECURITY
 
 ## Mitwirken und Sicherheit
 
-- **Privates Repo.** Zugriff hat nur der Inhaber `Arnold1307`; nur er führt Änderungen nach `main` zusammen.
-- **Technischer Schutz von `main`:** GitHub bietet Rulesets für private Repos erst ab GitHub Pro an. Bevor weitere Personen Zugriff bekommen, zuerst die Regeln aus [sdlc-plattform](https://github.com/Arnold1307/sdlc-plattform/blob/main/docs/repo-schutz.md) einrichten.
+- **Beiträge** laufen über Pull Requests; Änderungen nach `main` führt der Inhaber `Arnold1307` zusammen.
 - **Keine Geheimnisse ins Repo.** `.env`-Dateien und private Schlüssel sind per `.gitignore` ausgeschlossen.
-- **Vor einer Veröffentlichung** die gesamte Git-Historie auf Geheimnisse prüfen, nicht nur den aktuellen Stand.
 
 ## Engineering-Leitfaden und Agenten
 

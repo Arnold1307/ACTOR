@@ -327,7 +327,7 @@ npm run dev
 # Frontend
 npm run dev              # Start Electron in dev mode
 npm run build            # Build Electron app
-npm run typecheck        # Run TypeScript checks
+npx tsc --noEmit         # Run TypeScript checks
 
 # Backend (once implemented)
 mvn spring-boot:run      # Start backend

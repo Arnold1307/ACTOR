@@ -9,6 +9,10 @@ Das Format basiert auf [Keep a Changelog](https://keepachangelog.com/de/1.0.0/).
 ## [Unveröffentlicht]
 
 ### Behoben
+- Anmeldung in der gebauten Desktop-App: Die Oberfläche lädt jetzt unter `app://.` statt `file://`. Bisher lehnte die CORS-Regel des Backends jeden Aufruf der gebauten App mit 403 ab; nur `npm run dev` funktionierte. Test: `electron.spec.ts` mit laufendem Backend.
+- Healthcheck im Backend-Image nutzt `wget` und `/api/v1/health/ping`; `curl` fehlt im Image.
+- Tests laufen in einem frischen Klon ohne Zugang zu weiteren Repos. Die Vertragstests mit den Fixtures aus `sdlc-contracts` tragen `@Tag("contracts")` und laufen mit `-Pcontracts`, in der CI sobald `CONTRACTS_DEPLOY_KEY` gesetzt ist.
+- README: Startanleitung ohne nicht vorhandenen Maven-Wrapper und mit Laden der `.env`.
 - Sicherheit: Agenten-Ergebnisse gehen nie direkt auf den Standard-Branch. `PushBranch` weist `main`, `master`, den eingetragenen und den beim Anbieter gelesenen Standard-Branch sowie mehrdeutige Namen ab; der Dialog zeigt den Grund. Gilt für Code, Docs und den automatischen Docs-Push. Tests: `PushBranchTest`, `PushTargetTest`, `VcsPushTest`.
 - Sicherheit: Dateizugriff der App nur noch innerhalb des Projektordners. Nachbarordner mit gleichem Namensanfang, Links nach außen und die App-Daten mit dem Anmeldetoken sind gesperrt, und als Projektordner zählt nur ein im Dialog gewählter Ordner. Test: `guards.test.ts`.
 - Sicherheit: Externe Links öffnen nur mit `http`, `https` oder `mailto`; das App-Fenster lädt keine fremden Seiten. Test: `guards.test.ts`.

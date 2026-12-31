@@ -26,6 +26,7 @@ Wähle die höchste Stufe, die deine Änderung berührt; die Stufen darunter lau
 - Leite Erfolg aus der **BUILD-Zeile und den Zählern** ab, nie aus dem Exit-Code einer Pipeline (`| tail`, `; echo`): Ausgabe in eine Logdatei schreiben, dann `grep -E "Tests run:|BUILD|error TS|passed|failed"`.
 - Einzelner Testlauf: `mvn -o test -Dtest=KlassenName` (für ITs zusätzlich `-Pdocker`) — `mvn surefire:test` kompiliert nicht neu und testet veraltete Klassen.
 - Zähle mit: sinkt die Testanzahl gegenüber dem letzten Lauf, ist eine Testklasse aus dem Lauf gefallen (Compile-Fehler, Tag-Filter). Das ist rot.
+- `FactorySpecImportContractTest` trägt `@Tag("contracts")` und braucht `-Pcontracts` sowie die Fixtures aus `sdlc-contracts`.
 - ITs tragen `@Tag("docker")` und laufen nur mit `-Pdocker`; ein grüner Default-Lauf sagt über sie nichts aus.
 
 ## Bekannte Fallen (Spring Boot 4)
