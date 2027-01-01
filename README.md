@@ -550,7 +550,7 @@ Task-Daten bereit. Zugang und Startanleitung: [Lokale Demo](docs/local-demo.md).
 
 ## Lizenz
 
-MIT-Lizenz – siehe [`LICENSE`](LICENSE). Sicherheitsmeldungen siehe [`SECURITY.md`](SECURITY.md).
+Alle Rechte vorbehalten, keine freie Lizenz: siehe [`LICENSE`](LICENSE). Sicherheitsmeldungen siehe [`SECURITY.md`](SECURITY.md).
 
 ---
 
