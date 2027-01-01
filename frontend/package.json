@@ -70,10 +70,13 @@
     }
   },
   "overrides": {
+    "@electron/universal": "^3.0.6",
+    "glob@>=10 <15.0.14": "^15.0.14",
     "node-gyp": "^13.2.0",
-    "tar": "^8.1.12",
+    "tar": "^8.2.4",
+    "@isaacs/nonrecursive-glob-match": "^1.1.15",
     "plist": "^5.0.1",
-    "minimatch@>=7 <11.0.8": "^11.0.22",
+    "minimatch@>=7 <11.0.25": "^11.0.33",
     "semver@>=7 <7.8.6": "^7.8.6"
   }
 }
