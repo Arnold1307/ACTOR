@@ -8,6 +8,9 @@ Das Format basiert auf [Keep a Changelog](https://keepachangelog.com/de/1.0.0/).
 
 ## [Unveröffentlicht]
 
+### Geändert
+- Lizenz: „Alle Rechte vorbehalten“ statt MIT. Bereits unter MIT veröffentlichte Stände bleiben nach MIT nutzbar.
+
 ### Behoben
 - Anmeldung in der gebauten Desktop-App: Die Oberfläche lädt jetzt unter `app://.` statt `file://`. Bisher lehnte die CORS-Regel des Backends jeden Aufruf der gebauten App mit 403 ab; nur `npm run dev` funktionierte. Test: `electron.spec.ts` mit laufendem Backend.
 - Healthcheck im Backend-Image nutzt `wget` und `/api/v1/health/ping`; `curl` fehlt im Image.
