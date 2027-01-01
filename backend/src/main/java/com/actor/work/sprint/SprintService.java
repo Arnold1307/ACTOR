@@ -97,6 +97,7 @@ public class SprintService implements SprintContract {
     @Transactional
     public SprintDto updateStatus(UUID teamId, UUID sprintId, SprintStatusRequest req) {
         Sprint sprint = findSprint(teamId, sprintId);
+        requireNotCompleted(sprint);
         if (req.status() == SprintStatus.ACTIVE) {
             sprintRepository.findByTeamIdAndStatus(sprint.getTeam().getId(), SprintStatus.ACTIVE)
                     .ifPresent(active -> { throw new IllegalArgumentException("Team already has an active sprint"); });
@@ -135,6 +136,7 @@ public class SprintService implements SprintContract {
     @Transactional
     public SprintCompletionResultDto complete(UUID teamId, UUID sprintId, UUID userId) {
         Sprint sprint = findSprint(teamId, sprintId);
+        requireNotCompleted(sprint);
         sprint.setStatus(SprintStatus.COMPLETED);
         Sprint saved = sprintRepository.save(sprint);
         DocumentDto retroDocument = sprintDocumentService.generateRetroDocument(saved, userId);
@@ -229,6 +231,13 @@ public class SprintService implements SprintContract {
         }
         return mapper.toSprintDto(sprintRepository.findById(saved.getId())
                 .orElseThrow(() -> new ResourceNotFoundException("Sprint not found")));
+    }
+
+    /** Abgeschlossen ist ein Endzustand: kein erneutes Aktivieren, kein zweites Retro-Dokument. */
+    private static void requireNotCompleted(Sprint sprint) {
+        if (sprint.getStatus() == SprintStatus.COMPLETED) {
+            throw new IllegalStateException("Der Sprint ist bereits abgeschlossen");
+        }
     }
 
     /** Ein Sprint eines anderen Teams wird wie ein unbekannter Sprint behandelt. */

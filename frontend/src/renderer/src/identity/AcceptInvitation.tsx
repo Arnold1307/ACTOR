@@ -22,14 +22,14 @@ export default function AcceptInvitation({ token, onAccepted }: { token: string;
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault()
     if (password.length < 8) { setError('Passwort muss mindestens 8 Zeichen haben.'); return }
-    if (password !== confirm) { setError('Passwörter stimmen nicht überein.'); return }
+    if (!invitation?.accountExists && password !== confirm) { setError('Passwörter stimmen nicht überein.'); return }
     setError(null)
     setSubmitting(true)
     try {
       await acceptInvitation(token, password)
       onAccepted()
     } catch (err: any) {
-      setError(err?.response?.data?.message ?? 'Fehler beim Aktivieren des Kontos.')
+      setError(err?.response?.status === 401 ? 'Das Passwort passt nicht zu deinem bestehenden Konto.' : err?.response?.data?.message ?? 'Fehler beim Aktivieren des Kontos.')
     } finally {
       setSubmitting(false)
     }
@@ -80,12 +80,15 @@ export default function AcceptInvitation({ token, onAccepted }: { token: string;
             <span className="text-fg font-medium">„{invitation.teamName}"</span> eingeladen.
           </p>
           <p className="text-xs text-fg-dim mt-2">{invitation.email}</p>
+          {invitation.accountExists && (
+            <p className="text-xs text-fg-muted mt-2">Für diese Adresse gibt es schon ein Konto. Melde dich mit dessen Passwort an, um beizutreten.</p>
+          )}
         </div>
 
         {/* Form */}
         <form onSubmit={handleSubmit} className="space-y-4">
           <div>
-            <label className="text-xs text-fg-muted mb-1 block">Passwort wählen</label>
+            <label className="text-xs text-fg-muted mb-1 block">{invitation.accountExists ? 'Passwort deines Kontos' : 'Passwort wählen'}</label>
             <div className="relative">
               <KeyRound size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-fg-muted" />
               <input
@@ -98,7 +101,7 @@ export default function AcceptInvitation({ token, onAccepted }: { token: string;
               />
             </div>
           </div>
-          <div>
+          {!invitation.accountExists && <div>
             <label className="text-xs text-fg-muted mb-1 block">Passwort bestätigen</label>
             <div className="relative">
               <KeyRound size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-fg-muted" />
@@ -111,7 +114,7 @@ export default function AcceptInvitation({ token, onAccepted }: { token: string;
                 className="w-full bg-bg-elevated border border-border rounded-lg pl-9 pr-3 py-2 text-sm text-fg placeholder-fg-dim focus:outline-none focus:border-accent"
               />
             </div>
-          </div>
+          </div>}
 
           {error && (
             <p className="text-xs text-red-700 flex items-center gap-1.5">
@@ -121,11 +124,13 @@ export default function AcceptInvitation({ token, onAccepted }: { token: string;
 
           <button
             type="submit"
-            disabled={submitting || !password || !confirm}
+            disabled={submitting || !password || (!invitation.accountExists && !confirm)}
             className="w-full flex items-center justify-center gap-2 bg-accent hover:bg-accent-hover disabled:opacity-50 text-white text-sm font-medium py-2.5 rounded-lg transition-colors"
           >
             {submitting ? <Loader size={14} className="animate-spin" /> : null}
-            {submitting ? 'Konto wird erstellt...' : 'Konto erstellen & beitreten'}
+            {invitation.accountExists
+              ? (submitting ? 'Anmeldung läuft...' : 'Anmelden & beitreten')
+              : (submitting ? 'Konto wird erstellt...' : 'Konto erstellen & beitreten')}
           </button>
         </form>
       </div>

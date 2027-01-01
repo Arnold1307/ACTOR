@@ -48,6 +48,7 @@ public class BacklogService {
     public TaskDto createTask(UUID teamId, CreateBacklogTaskRequest req, UUID creatorId) {
         Backlog backlog = backlogRepository.findByTeamId(teamId)
                 .orElseThrow(() -> new ResourceNotFoundException("Backlog not found"));
+        com.actor.work.task.DesignGate.requireNoDirectCoderEntry(req.column());
         Task task = new Task();
         String desc = req.description().trim();
         String title = (req.title() != null && !req.title().isBlank())

@@ -12,6 +12,9 @@ Das Format basiert auf [Keep a Changelog](https://keepachangelog.com/de/1.0.0/).
 - Lizenz: „Alle Rechte vorbehalten“ statt MIT. Bereits unter MIT veröffentlichte Stände bleiben nach MIT nutzbar.
 
 ### Behoben
+- Sicherheit: Eine Einladung an eine Adresse mit bestehendem Konto verlangt dessen Passwort. Bisher meldete der Link allein in diesem Konto an. Test: `InvitationAcceptIntegrationTest`.
+- Sicherheit: Die Design-Freigabe gilt auch beim Anlegen und Ändern einer Task, nicht nur beim Verschieben nach CODER. Test: `TaskAccessIntegrationTest`.
+- Abgeschlossene Sprints lassen sich nicht mehr aktivieren oder erneut abschließen. Test: `SprintServiceTest`.
 - Anmeldung in der gebauten Desktop-App: Die Oberfläche lädt jetzt unter `app://.` statt `file://`. Bisher lehnte die CORS-Regel des Backends jeden Aufruf der gebauten App mit 403 ab; nur `npm run dev` funktionierte. Test: `electron.spec.ts` mit laufendem Backend.
 - Healthcheck im Backend-Image nutzt `wget` und `/api/v1/health/ping`; `curl` fehlt im Image.
 - Tests laufen in einem frischen Klon ohne Zugang zu weiteren Repos. Die Vertragstests mit den Fixtures aus `sdlc-contracts` tragen `@Tag("contracts")` und laufen mit `-Pcontracts`, in der CI sobald `CONTRACTS_DEPLOY_KEY` gesetzt ist.

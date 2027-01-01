@@ -2,9 +2,11 @@ package com.actor.work.task;
 
 import com.actor.AbstractIntegrationTest;
 import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpEntity;
 import org.springframework.http.HttpMethod;
 import org.springframework.http.ResponseEntity;
+import org.springframework.jdbc.core.JdbcTemplate;
 
 import java.time.LocalDate;
 import java.util.List;
@@ -18,6 +20,9 @@ import static org.assertj.core.api.Assertions.assertThat;
  * ändern noch löschen. Mitglieder des Teams behalten vollen Zugriff.
  */
 class TaskAccessIntegrationTest extends AbstractIntegrationTest {
+
+    @Autowired
+    private JdbcTemplate jdbcTemplate;
 
     @Test
     void fremderNutzerKannTaskNichtLesenNochVeraendern() {
@@ -118,6 +123,30 @@ class TaskAccessIntegrationTest extends AbstractIntegrationTest {
         String createdTaskId = (String) eigentuemerVersuch.getBody().get("id");
         Map<String, Object> readBack = get("/tasks/" + createdTaskId, ownerToken, Map.class);
         assertThat(readBack.get("sprintId")).isEqualTo(sprintId);
+    }
+
+    @Test
+    void designFreigabeGiltAuchBeimAnlegenUndAendern() {
+        Owner owner = ownerWithTask();
+        List<Map<String, Object>> teams = (List<Map<String, Object>>) get("/users/me/teams", owner.token(), List.class);
+
+        assertThat(post("/teams/" + teams.get(0).get("id") + "/backlog/tasks",
+                Map.of("title", "Direkt", "description", "x", "column", "CODER"), owner.token(), String.class)
+                .getStatusCode().value()).isEqualTo(409);
+        assertThat(post("/tasks", Map.of("title", "Direkt", "priority", "HIGH", "column", "CODER"),
+                owner.token(), String.class).getStatusCode().value()).isEqualTo(409);
+        assertThat(putColumn(owner, "CODER")).isEqualTo(409);
+        assertThat(get("/tasks/" + owner.taskId(), owner.token(), Map.class).get("column"))
+                .isEqualTo("REQUIREMENT_ENGINEER");
+
+        jdbcTemplate.update("UPDATE tasks SET design_approved = true WHERE id = ?", owner.taskId());
+        assertThat(putColumn(owner, "CODER")).isEqualTo(200);
+    }
+
+    private int putColumn(Owner owner, String column) {
+        return restTemplate.exchange(baseUrl() + "/tasks/" + owner.taskId(), HttpMethod.PUT,
+                new HttpEntity<>(Map.of("column", column), authHeaders(owner.token())), String.class)
+                .getStatusCode().value();
     }
 
     private Owner ownerWithTask() {

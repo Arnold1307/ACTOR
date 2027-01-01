@@ -12,5 +12,6 @@ public record InvitationDto(
     String email,
     TeamRole teamRole,
     boolean expired,
-    Instant expiresAt
+    Instant expiresAt,
+    boolean accountExists
 ) {}

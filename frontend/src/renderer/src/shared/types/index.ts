@@ -92,6 +92,7 @@ export interface InvitationDto {
   teamRole: TeamRole
   expired: boolean
   expiresAt: string
+  accountExists: boolean
 }
 
 export interface Agent {

@@ -5,6 +5,7 @@ import com.actor.identity.user.User;
 import com.actor.identity.user.UserDto;
 import com.actor.identity.user.UserRepository;
 import com.actor.identity.user.UserRole;
+import com.actor.shared.exception.InvalidCredentialsException;
 import com.actor.shared.exception.ResourceNotFoundException;
 import com.actor.shared.security.JwtService;
 import com.actor.team.Team;
@@ -100,7 +101,12 @@ public class InvitationService {
         }
 
         Team team = inv.getTeam();
-        User user = userRepository.findByEmail(inv.getEmail()).orElseGet(() -> {
+        // Der Link allein darf nicht in ein bestehendes Konto führen: Dessen Passwort muss stimmen.
+        var existing = userRepository.findByEmail(inv.getEmail());
+        if (existing.isPresent() && !passwordEncoder.matches(req.password(), existing.get().getPasswordHash())) {
+            throw new InvalidCredentialsException();
+        }
+        User user = existing.orElseGet(() -> {
             User newUser = new User();
             newUser.setEmail(inv.getEmail());
             newUser.setUsername(inv.getName());
@@ -170,7 +176,8 @@ public class InvitationService {
                 inv.getEmail(),
                 inv.getTeamRole(),
                 inv.isExpired(),
-                inv.getExpiresAt()
+                inv.getExpiresAt(),
+                userRepository.existsByEmail(inv.getEmail())
         );
     }
 }

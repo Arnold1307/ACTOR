@@ -357,6 +357,21 @@ class SprintServiceTest {
                 .hasMessageContaining("Team already has an active sprint");
     }
 
+    @Test
+    void completedSprintCannotBeReactivatedOrCompletedAgain() {
+        Sprint sprint = buildSprint(sprintId, team, LocalDate.now().minusDays(14), LocalDate.now().minusDays(1));
+        sprint.setStatus(SprintStatus.COMPLETED);
+        when(sprintRepository.findById(sprintId)).thenReturn(Optional.of(sprint));
+
+        assertThatThrownBy(() -> sprintService.updateStatus(teamId, sprintId, new SprintStatusRequest(SprintStatus.ACTIVE)))
+                .isInstanceOf(IllegalStateException.class);
+        assertThatThrownBy(() -> sprintService.complete(teamId, sprintId, UUID.randomUUID()))
+                .isInstanceOf(IllegalStateException.class);
+
+        assertThat(sprint.getStatus()).isEqualTo(SprintStatus.COMPLETED);
+        verify(sprintRepository, never()).save(any(Sprint.class));
+    }
+
     // ── update ────────────────────────────────────────────────────────────────
 
     @Test

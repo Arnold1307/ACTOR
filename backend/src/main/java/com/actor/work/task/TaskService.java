@@ -102,6 +102,7 @@ public class TaskService {
 
     @Transactional
     public TaskDto create(CreateTaskRequest req) {
+        DesignGate.requireNoDirectCoderEntry(req.column());
         Task task = new Task();
         task.setTitle(req.title());
         task.setDescription(req.description());
@@ -143,6 +144,7 @@ public class TaskService {
         if (req.description() != null) task.setDescription(req.description());
         if (req.priority() != null) task.setPriority(req.priority());
         if (req.column() != null) {
+            if (req.column() != task.getColumn()) requireDesignApproval(task, req.column());
             task.setColumn(req.column());
             agentRepository.findByRole(mapper.toAgentRole(req.column()))
                     .ifPresent(task::setSelectedAgent);
@@ -175,14 +177,7 @@ public class TaskService {
     @Transactional
     public TaskDto move(UUID taskId, MoveTaskRequest req) {
         Task task = findTask(taskId);
-        if (req.column() == TaskColumn.CODER && !task.isDesignApproved()) {
-            boolean hasArchitectResult = agentResultService != null &&
-                    agentResultService.getForTaskAndRole(taskId, com.actor.work.agent.AgentRole.ARCHITECT) != null;
-            if (!hasArchitectResult) {
-                throw new IllegalStateException("Design-Freigabe erforderlich: Vor dem Wechsel zu CODER muss eine Architektur-/Design-Freigabe vorliegen (AgentRole.ARCHITECT).");
-            }
-            task.setDesignApproved(true);
-        }
+        requireDesignApproval(task, req.column());
         task.setColumn(req.column());
         agentRepository.findByRole(mapper.toAgentRole(req.column()))
                 .ifPresent(task::setSelectedAgent);
@@ -191,6 +186,15 @@ public class TaskService {
             eventOutbox.enqueueTaskDone(saved.getId(), List.of(), null);
         }
         return mapper.toTaskDto(saved);
+    }
+
+    /** Gilt für jeden Weg nach CODER, nicht nur für das Verschieben auf dem Board. */
+    private void requireDesignApproval(Task task, TaskColumn target) {
+        if (target != TaskColumn.CODER || task.isDesignApproved()) return;
+        boolean hasArchitectResult = agentResultService != null &&
+                agentResultService.getForTaskAndRole(task.getId(), com.actor.work.agent.AgentRole.ARCHITECT) != null;
+        if (!hasArchitectResult) throw DesignGate.missingApproval();
+        task.setDesignApproved(true);
     }
 
     @Transactional
