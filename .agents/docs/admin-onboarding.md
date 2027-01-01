@@ -145,7 +145,7 @@ Electron registriert `actor://` als Custom Protocol und leitet den Token an die 
 **Fehlerpfade:**
 - Passwörter stimmen nicht überein → Client-Validation, kein API-Call
 - Token ungültig → `GET /invitations/<token>` gibt 404 → Fehlermeldung
-- E-Mail existiert bereits → User wird mit dem vorhandenen Account verknüpft (kein Fehler)
+- Zur E-Mail gibt es schon ein Konto (`accountExists = true`) → Die Maske fragt nach dem Passwort dieses Kontos, ohne Bestätigungsfeld. Stimmt es, tritt das Konto dem Team bei. Ein falsches Passwort ergibt 401; der Link allein meldet niemanden in einem bestehenden Konto an.
 
 ---
 
@@ -336,10 +336,10 @@ Body: { "llmBaseUrl": "...", "apiKey": "sk-...", "llmModel": "..." }
 
 ```
 GET  /invitations/{token}            (public)
-→ InvitationDto (teamName, inviterName, email, teamRole, expired, expiresAt)
+→ InvitationDto (teamName, inviterName, email, teamRole, expired, expiresAt, accountExists)
 
 POST /invitations/{token}/accept     (public)
-Body: { "password": "secret123" }
+Body: { "password": "secret123" }   (bestehendes Konto: dessen Passwort, sonst 401)
 → AuthResponse
 
 POST /teams/{teamId}/invitations     (TEAM_ADMIN oder ADMIN)

@@ -97,7 +97,7 @@ Sprint (PLANNED) → 00:00 Uhr → Sprint (ACTIVE)
 → Task in ARCHITECT-Spalte ziehen
 
 **ARCHITECT**: Architekturentscheidungen, ADRs, API-Contracts  
-→ Task in CODER-Spalte ziehen
+→ Task in CODER-Spalte ziehen (nur mit Architect-Ergebnis oder Design-Freigabe möglich)
 
 **CODER**: Code generieren, Branch erstellen, Code pushen, PR öffnen  
 → Task in TESTER-Spalte ziehen

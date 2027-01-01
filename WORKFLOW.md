@@ -23,14 +23,16 @@ Jede Spalte ist ein Agent. Die Aufgabe wandert per Drag & Drop in die nächste S
 
 **Autonomer Durchlauf:** „Run Pipeline“ führt alle Agenten nacheinander aus; Pause, Fortsetzen und Abbruch sind möglich.
 
-**Gate:** Der Coder pusht nicht selbst. Der Benutzer entscheidet nach dem Diff, ob der Branch entsteht.
+**Gate vor CODER:** Ohne Design-Freigabe oder Ergebnis des Architect-Agenten kommt keine Aufgabe nach CODER. Das gilt für Verschieben und Bearbeiten; neue Aufgaben können dort nicht beginnen.
+
+**Gate nach CODER:** Der Coder pusht nicht selbst. Der Benutzer entscheidet nach dem Diff, ob der Branch entsteht.
 
 ## 2. Sprint-Steuerung
 
 1. Aufgabe im Backlog anlegen (Ersteller wird Beobachter).
 2. Aufgabe per Drag & Drop in einen geplanten oder aktiven Sprint ziehen.
 3. Der Sprint-Scheduler aktiviert den Sprint am Startdatum (täglich 00:00).
-4. Am Enddatum schließt er den Sprint: unfertige Aufgaben wandern weiter, eine Retro entsteht.
+4. Am Enddatum schließt er den Sprint: unfertige Aufgaben wandern weiter, eine Retro entsteht. Ein abgeschlossener Sprint lässt sich nicht wieder aktivieren.
 
 ## 3. Import einer Spec von außen
 

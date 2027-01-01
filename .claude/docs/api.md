@@ -152,6 +152,7 @@ No screen in the frontend calls this endpoint (as of 2026-10-22).
 ```json
 { "status": "ACTIVE" }
 ```
+A `COMPLETED` sprint is final: changing its status or completing it again returns **409**.
 Manually sets sprint status. Only one ACTIVE sprint allowed per team.
 **Note:** Sprint activation is now automatic — `SprintScheduler` activates PLANNED sprints hourly when `startDate <= today`. Use this endpoint only for manual overrides. Use `POST .../complete` (not this endpoint) to complete a sprint, as it generates the retro doc.
 
@@ -232,7 +233,7 @@ Persist the drag-drop order of tasks within a sprint. Sets `task.position = inde
 - `description` — **required**. Used as the user prompt for LLM agents.
 - `title` — optional. If omitted, auto-generated from the first 60 chars of `description`.
 - `priority` — optional, defaults to `MEDIUM`.
-- `column` — optional, defaults to `REQUIREMENT_ENGINEER`.
+- `column` — optional, defaults to `REQUIREMENT_ENGINEER`. `CODER` is rejected with **409** (no design approval yet).
 - `documentId` — optional UUID. Links the task to an existing team document.
 - `velocity` — optional. Planned story-point effort: `1 | 2 | 4 | 8`.
 
@@ -246,6 +247,7 @@ Backend resolves backlog from teamId automatically.
 ```json
 { "title": "...", "description": "...", "priority": "MEDIUM", "column": "REQUIREMENT_ENGINEER", "sprintId": "uuid" }
 ```
+A new task cannot start in `CODER` (**409**), because it has no design approval yet.
 
 ### `GET /tasks/{taskId}`
 **Response:** `TaskDto`
@@ -293,6 +295,10 @@ All fields optional (patch semantics):
 ```json
 { "column": "ARCHITECT" }
 ```
+`column: "CODER"` needs a design approval (`POST /tasks/{taskId}/approve-design` or an ARCHITECT result); otherwise **409**. The same rule applies to `PUT /tasks/{taskId}`.
+
+### `POST /tasks/{taskId}/approve-design`
+No body needed. Records the design approval for the task. **Response:** `TaskDto`
 
 ### `PATCH /tasks/{taskId}/agent`
 ```json
