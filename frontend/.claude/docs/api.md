@@ -120,6 +120,7 @@ Assign a per-team Scrum role to a member.
 ```json
 { "status": "ACTIVE" }
 ```
+A `COMPLETED` sprint is final: changing its status or completing it again returns **409**.
 Sets sprint active. Only one ACTIVE sprint allowed per team.
 **Note:** Use `POST .../complete` instead of this for completing a sprint (generates retro doc).
 
@@ -191,6 +192,7 @@ Backend resolves backlog from teamId automatically.
 ```json
 { "title": "...", "description": "...", "priority": "MEDIUM", "column": "REQUIREMENT_ENGINEER", "sprintId": "uuid" }
 ```
+A new task cannot start in `CODER` (**409**), because it has no design approval yet.
 
 ### `GET /tasks/{taskId}`
 **Response:** `TaskDto`
@@ -222,6 +224,10 @@ Backend resolves backlog from teamId automatically.
 ```json
 { "column": "ARCHITECT" }
 ```
+`column: "CODER"` needs a design approval (`POST /tasks/{taskId}/approve-design` or an ARCHITECT result); otherwise **409**. The same rule applies to `PUT /tasks/{taskId}`.
+
+### `POST /tasks/{taskId}/approve-design`
+No body needed. Records the design approval for the task. **Response:** `TaskDto`
 
 ### `PATCH /tasks/{taskId}/agent`
 ```json

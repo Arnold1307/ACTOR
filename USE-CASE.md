@@ -29,7 +29,7 @@ Aufgaben mit Priorität, Velocity und Dokumentreferenz; Sprints mit Datumsbereic
 Dokumente auf Firmen-, Team- oder persönlicher Ebene; Upload von PDF, DOCX, TXT und MD; RAG-Indexierung für die Agenten.
 
 ### UC-9: Sprint-Abschluss mit Retro
-Der Sprint-Scheduler aktiviert und schließt Sprints automatisch. Unfertige Aufgaben wandern in den nächsten Sprint oder ins Backlog; eine Retro wird erzeugt.
+Der Sprint-Scheduler aktiviert und schließt Sprints automatisch. Unfertige Aufgaben wandern in den nächsten Sprint oder ins Backlog; eine Retro wird erzeugt. Abgeschlossene Sprints bleiben abgeschlossen.
 
 ## Anbindung an den SDLC-Ablauf
 
